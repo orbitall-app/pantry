@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Larder</title>
+<style>
+  :root{
+    --bg:#161310; --panel:#211d18; --panel2:#2b251e; --line:#3a3128;
+    --ink:#f3ead9; --dim:#a99a82; --faint:#6f6453;
+    --accent:#e8714e;        /* persimmon */
+    --accent2:#9bbf73;       /* sage — "you have it" */
+    --warn:#d9a441;
+    --r:14px;
+    --shadow:0 8px 30px rgba(0,0,0,.45);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+    -webkit-font-smoothing:antialiased;overscroll-behavior-y:none}
+  body{padding-bottom:84px}
+  h1,h2,h3{margin:0;font-weight:700;letter-spacing:-.02em}
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+  input,textarea,select{font-family:inherit}
+
+  /* ---- top bar ---- */
+  header{position:sticky;top:0;z-index:30;background:linear-gradient(var(--bg),var(--bg) 70%,transparent);
+    padding:18px 18px 10px;display:flex;align-items:baseline;gap:10px}
+  header .mark{font-size:13px;letter-spacing:.32em;color:var(--accent);font-weight:700;text-transform:uppercase}
+  header .sub{font-size:12px;color:var(--faint);margin-left:auto}
+
+  main{padding:0 16px;max-width:760px;margin:0 auto}
+  .view{display:none;animation:fade .25s ease}
+  .view.on{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  /* ---- shared bits ---- */
+  .row{display:flex;gap:10px;align-items:center}
+  .wrap{flex-wrap:wrap}
+  .grow{flex:1}
+  .muted{color:var(--dim);font-size:13px;line-height:1.5}
+  .pill{padding:7px 13px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);
+    font-size:13px;font-weight:600;color:var(--dim);white-space:nowrap}
+  .pill.on{background:var(--accent);border-color:var(--accent);color:#1a120d}
+  .field{width:100%;background:var(--panel);border:1px solid var(--line);color:var(--ink);
+    border-radius:11px;padding:13px 14px;font-size:16px;outline:none}
+  .field:focus{border-color:var(--accent)}
+  textarea.field{resize:vertical;min-height:88px;line-height:1.5}
+  .btn{background:var(--accent);color:#1a120d;font-weight:700;padding:13px 16px;border-radius:11px;font-size:15px}
+  .btn.ghost{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
+  .btn.sm{padding:9px 13px;font-size:13px;border-radius:9px}
+  .btn:active{transform:scale(.97)}
+  .iconbtn{width:42px;height:42px;border-radius:11px;background:var(--panel2);border:1px solid var(--line);
+    display:grid;place-items:center;font-size:18px}
+  .sectiontitle{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--faint);margin:22px 2px 10px}
+
+  /* ---- recipe cards ---- */
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-bottom:12px}
+  .card .photo{width:100%;height:150px;object-fit:cover;display:block;background:var(--panel2)}
+  .card .body{padding:14px}
+  .card h3{font-size:18px;margin-bottom:4px}
+  .tagline{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .tag{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+    color:var(--accent);background:rgba(232,113,78,.13);padding:3px 9px;border-radius:6px}
+  .matchbar{height:6px;border-radius:6px;background:var(--panel2);overflow:hidden;margin-top:10px}
+  .matchbar > i{display:block;height:100%;background:var(--accent2);border-radius:6px}
+  .matchnote{font-size:12px;color:var(--dim);margin-top:6px}
+  .matchnote b{color:var(--accent2)}
+
+  /* ---- chips for ingredients/pantry ---- */
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+  .chip{display:inline-flex;align-items:center;gap:7px;background:var(--panel2);border:1px solid var(--line);
+    border-radius:999px;padding:7px 8px 7px 13px;font-size:14px}
+  .chip b{font-weight:600}
+  .chip .x{width:20px;height:20px;border-radius:50%;background:var(--bg);display:grid;place-items:center;
+    font-size:13px;color:var(--dim)}
+  .chip.have{border-color:rgba(155,191,115,.5)}
+  .chip.have b{color:var(--accent2)}
+
+  /* autocomplete */
+  .ac{position:relative}
+  .aclist{position:absolute;left:0;right:0;top:calc(100% + 6px);background:var(--panel);border:1px solid var(--line);
+    border-radius:11px;box-shadow:var(--shadow);z-index:40;overflow:hidden;max-height:240px;overflow-y:auto}
+  .aclist div{padding:11px 14px;font-size:15px;border-bottom:1px solid var(--line)}
+  .aclist div:last-child{border:none}
+  .aclist div.k{color:var(--ink)}
+  .aclist div.add{color:var(--accent);font-weight:600}
+  .aclist div:active{background:var(--panel2)}
+
+  /* ---- bottom nav ---- */
+  nav{position:fixed;bottom:0;left:0;right:0;z-index:50;background:rgba(22,19,16,.92);
+    backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
+  nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;
+    color:var(--faint);font-size:10.5px;font-weight:600;letter-spacing:.02em}
+  nav button .gl{font-size:20px;line-height:1}
+  nav button.on{color:var(--accent)}
+
+  /* ---- modal / sheet ---- */
+  .sheet{position:fixed;inset:0;z-index:60;display:none}
+  .sheet.on{display:block}
+  .sheet .scrim{position:absolute;inset:0;background:rgba(0,0,0,.6)}
+  .sheet .panel{position:absolute;left:0;right:0;bottom:0;max-height:92vh;overflow-y:auto;
+    background:var(--bg);border-radius:20px 20px 0 0;border-top:1px solid var(--line);
+    padding:8px 18px calc(28px + env(safe-area-inset-bottom));animation:up .3s cubic-bezier(.2,.8,.2,1)}
+  @keyframes up{from{transform:translateY(100%)}to{transform:none}}
+  .grab{width:42px;height:4px;border-radius:4px;background:var(--line);margin:8px auto 14px}
+  .lbl{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin:16px 2px 7px}
+
+  .empty{text-align:center;color:var(--faint);padding:50px 20px}
+  .empty .gl{font-size:34px;opacity:.5}
+  .empty p{margin:12px 0 0;font-size:14px;line-height:1.6}
+
+  .seg{display:flex;background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:4px;gap:4px}
+  .seg button{flex:1;padding:9px;border-radius:8px;font-size:13px;font-weight:600;color:var(--dim)}
+  .seg button.on{background:var(--accent);color:#1a120d}
+
+  .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--panel);
+    border:1px solid var(--line);color:var(--ink);padding:11px 18px;border-radius:11px;font-size:14px;
+    box-shadow:var(--shadow);z-index:80;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+  .toast.on{opacity:1;transform:translateX(-50%) translateY(-4px)}
+
+  .listrow{display:flex;align-items:center;gap:12px;padding:13px 4px;border-bottom:1px solid var(--line)}
+  .listrow:last-child{border:none}
+  .check{width:24px;height:24px;border-radius:7px;border:2px solid var(--line);display:grid;place-items:center;flex:none}
+  .listrow.got .check{background:var(--accent2);border-color:var(--accent2);color:#16130f}
+  .listrow.got .nm{color:var(--faint);text-decoration:line-through}
+  .nm{flex:1;font-size:15px}
+  .qtag{font-size:11px;color:var(--faint)}
+
+  #scanvid{width:100%;border-radius:12px;background:#000;aspect-ratio:4/3;object-fit:cover}
+  .scanhint{font-size:13px;color:var(--dim);text-align:center;margin-top:10px}
+  .spin{display:inline-block;width:16px;height:16px;border:2px solid var(--line);border-top-color:var(--accent);
+    border-radius:50%;animation:sp .7s linear infinite;vertical-align:-3px}
+  @keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<header>
+  <div class="mark">Larder</div>
+  <div class="sub" id="subnote">your kitchen, indexed</div>
+</header>
+
+<main>
+  <!-- ===================== RECIPES ===================== -->
+  <section class="view on" id="v-recipes">
+    <div class="row" style="margin-top:6px">
+      <input class="field grow" id="recipeSearch" placeholder="Search recipes">
+      <button class="iconbtn" id="addRecipeBtn" aria-label="Add recipe">＋</button>
+    </div>
+    <div class="chips" id="catFilter" style="margin-top:12px"></div>
+    <div id="recipeList" style="margin-top:14px"></div>
+  </section>
+
+  <!-- ===================== PANTRY ===================== -->
+  <section class="view" id="v-pantry">
+    <div class="sectiontitle" style="margin-top:14px">On hand</div>
+    <div class="ac">
+      <div class="row">
+        <input class="field grow" id="pantryInput" placeholder="Add an ingredient you have" autocomplete="off">
+        <button class="iconbtn" id="scanBtn" aria-label="Scan barcode">▣</button>
+      </div>
+      <div class="aclist" id="pantryAc" style="display:none"></div>
+    </div>
+    <div class="muted" style="margin-top:8px">Start typing — pick a known ingredient so the match works. Misspelled words won’t match; add them as new if needed.</div>
+    <div class="chips" id="pantryChips" style="margin-top:14px"></div>
+  </section>
+
+  <!-- ===================== COOK (cross-check) ===================== -->
+  <section class="view" id="v-cook">
+    <div class="seg" id="cookCatSeg" style="margin-top:14px"></div>
+    <div class="row" style="margin-top:12px">
+      <label class="pill" id="onlyCanMake" style="cursor:pointer">✓ Only what I can make now</label>
+    </div>
+    <div id="cookList" style="margin-top:14px"></div>
+  </section>
+
+  <!-- ===================== LIST ===================== -->
+  <section class="view" id="v-list">
+    <div class="sectiontitle" style="margin-top:14px">Shopping list</div>
+    <div class="muted">Pick recipes, and everything you’re missing lands here. Tap a row when it’s in the cart.</div>
+    <button class="btn ghost sm" id="pickRecipesBtn" style="margin-top:14px">Choose recipes ▾</button>
+    <div id="listOut" style="margin-top:16px"></div>
+  </section>
+</main>
+
+<nav>
+  <button class="on" data-go="recipes"><span class="gl">▤</span>Recipes</button>
+  <button data-go="pantry"><span class="gl">▦</span>Pantry</button>
+  <button data-go="cook"><span class="gl">✶</span>Can Make</button>
+  <button data-go="list"><span class="gl">✚</span>List</button>
+</nav>
+
+<!-- ============ recipe editor sheet ============ -->
+<div class="sheet" id="editSheet">
+  <div class="scrim" data-close></div>
+  <div class="panel">
+    <div class="grab"></div>
+    <div class="row"><h2 id="editTitle">New recipe</h2><button class="iconbtn" style="margin-left:auto" data-close>✕</button></div>
+
+    <div class="lbl">Name</div>
+    <input class="field" id="f_name" placeholder="e.g. Peanut Noodles">
+
+    <div class="lbl">Photo</div>
+    <div class="row wrap">
+      <button class="btn ghost sm" id="photoPick">Add / change photo</button>
+      <button class="btn ghost sm" id="photoOcr">📷 Scan a recipe → text</button>
+      <span class="muted" id="photoState"></span>
+    </div>
+    <img id="photoPrev" style="display:none;width:100%;border-radius:12px;margin-top:10px;max-height:200px;object-fit:cover">
+    <input type="file" id="photoFile" accept="image/*" hidden>
+    <input type="file" id="ocrFile" accept="image/*" hidden>
+
+    <div class="lbl">Categories</div>
+    <div class="chips" id="f_cats"></div>
+
+    <div class="lbl">Ingredients <span class="muted">— one per line</span></div>
+    <div class="ac">
+      <textarea class="field" id="f_ing" placeholder="2 tbsp peanut butter&#10;200g rice noodles&#10;1 clove garlic"></textarea>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <button class="btn ghost sm" id="micIng">🎙 Dictate ingredients</button>
+      <span class="muted" id="micIngState"></span>
+    </div>
+
+    <div class="lbl">Directions</div>
+    <textarea class="field" id="f_dir" placeholder="Step by step…"></textarea>
+    <div class="row" style="margin-top:8px">
+      <button class="btn ghost sm" id="micDir">🎙 Dictate directions</button>
+      <span class="muted" id="micDirState"></span>
+    </div>
+
+    <div class="row" style="margin-top:22px;gap:10px">
+      <button class="btn grow" id="saveRecipe">Save recipe</button>
+      <button class="btn ghost" id="delRecipe" style="display:none">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ recipe view sheet ============ -->
+<div class="sheet" id="viewSheet">
+  <div class="scrim" data-close></div>
+  <div class="panel" id="viewPanel"></div>
+</div>
+
+<!-- ============ scanner sheet ============ -->
+<div class="sheet" id="scanSheet">
+  <div class="scrim" data-close></div>
+  <div class="panel">
+    <div class="grab"></div>
+    <div class="row"><h2>Scan a barcode</h2><button class="iconbtn" style="margin-left:auto" data-close id="scanClose">✕</button></div>
+    <video id="scanvid" playsinline muted></video>
+    <div class="scanhint" id="scanHint">Point at a product barcode…</div>
+  </div>
+</div>
+
+<!-- ============ recipe picker sheet ============ -->
+<div class="sheet" id="pickSheet">
+  <div class="scrim" data-close></div>
+  <div class="panel">
+    <div class="grab"></div>
+    <div class="row"><h2>Choose recipes</h2><button class="iconbtn" style="margin-left:auto" data-close>✕</button></div>
+    <div class="muted">Their missing ingredients combine into one list.</div>
+    <div id="pickList" style="margin-top:14px"></div>
+    <button class="btn" id="buildList" style="width:100%;margin-top:18px">Build list</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js"></script>
+<script>
+/* ============================================================
+   Larder — single-file recipe + pantry + cross-check app
+   Storage: localStorage. No build step.
+   ============================================================ */
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const store = {
+  get(k,d){ try{return JSON.parse(localStorage.getItem('larder_'+k)) ?? d}catch{return d} },
+  set(k,v){ localStorage.setItem('larder_'+k, JSON.stringify(v)) }
+};
+const uid = () => Math.random().toString(36).slice(2,9);
+function toast(m){ const t=$('#toast'); t.textContent=m; t.classList.add('on'); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('on'),1900); }
+
+/* ---------- categories ---------- */
+const CATS = ['Breakfast','Lunch','Dinner','Dessert','Drinks','Snacks','Sides'];
+
+/* ---------- known ingredients dictionary ----------
+   Seeded list + synonyms. Users extend it. Matching is on a
+   normalized id, so "green onion"/"scallion" map together.    */
+const SEED = [
+  ['peanut butter',['pb']],['rice noodles',['rice noodle']],['garlic',['garlic clove','garlic cloves']],
+  ['soy sauce',['soya sauce']],['scallion',['green onion','green onions','spring onion']],
+  ['cilantro',['coriander','fresh coriander']],['egg',['eggs']],['butter',[]],['milk',[]],
+  ['flour',['all purpose flour','plain flour']],['sugar',['white sugar']],['brown sugar',[]],
+  ['olive oil',[]],['vegetable oil',['canola oil']],['salt',[]],['black pepper',['pepper']],
+  ['onion',['onions','yellow onion']],['tomato',['tomatoes']],['chicken breast',['chicken breasts']],
+  ['ground beef',['minced beef','beef mince']],['rice',['white rice','jasmine rice']],
+  ['pasta',['spaghetti','penne']],['cheddar',['cheddar cheese']],['parmesan',['parmesan cheese']],
+  ['lemon',['lemons']],['lime',['limes']],['honey',[]],['vanilla',['vanilla extract']],
+  ['baking soda',['bicarb','bicarbonate of soda']],['baking powder',[]],['cocoa',['cocoa powder']],
+  ['chocolate chips',['choc chips']],['oats',['rolled oats','oatmeal']],['banana',['bananas']],
+  ['heavy cream',['double cream','whipping cream']],['yogurt',['yoghurt','greek yogurt']],
+  ['ginger',['fresh ginger']],['carrot',['carrots']],['bell pepper',['capsicum','red pepper']],
+  ['mushroom',['mushrooms']],['spinach',[]],['potato',['potatoes']],['chili flakes',['red pepper flakes','chilli flakes']],
+  ['sesame oil',[]],['cornstarch',['corn starch','cornflour']],['water',[]],['ice',[]],
+  ['vodka',[]],['orange juice',['oj']],['coffee',[]],['cream cheese',[]],['bread',[]]
+];
+const norm = s => s.toLowerCase().replace(/[^a-z0-9 ]/g,'').replace(/\s+/g,' ').trim();
+// build dictionary: id -> {label, aliases[]}
+function loadDict(){
+  let d = store.get('dict', null);
+  if(!d){
+    d = {};
+    SEED.forEach(([label,al])=>{ d[norm(label)] = {label, aliases: al.map(norm)}; });
+    store.set('dict', d);
+  }
+  return d;
+}
+let DICT = loadDict();
+function allKnownTerms(){ // flat list of {term,id,label}
+  const out=[];
+  for(const id in DICT){ out.push({term:id,id,label:DICT[id].label});
+    DICT[id].aliases.forEach(a=>out.push({term:a,id,label:DICT[id].label})); }
+  return out;
+}
+// resolve a free-text ingredient line to a known id (or null)
+function resolveLine(line){
+  const n = norm(line);
+  if(!n) return null;
+  const terms = allKnownTerms()
+    .sort((a,b)=>b.term.length-a.term.length); // prefer longest match
+  for(const t of terms){
+    if(n === t.term) return t.id;
+    // word-boundary contains
+    if(new RegExp('(^| )'+t.term.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'( |$)').test(n)) return t.id;
+  }
+  return null;
+}
+function addKnown(label){
+  const id = norm(label);
+  if(!DICT[id]){ DICT[id]={label:label.trim(),aliases:[]}; store.set('dict',DICT); }
+  return id;
+}
+
+/* ---------- data ---------- */
+let RECIPES = store.get('recipes', []);
+let PANTRY  = store.get('pantry', []);   // array of ids
+function saveR(){ store.set('recipes',RECIPES); }
+function saveP(){ store.set('pantry',PANTRY); }
+
+/* parse a recipe's ingredient lines into {raw, id} */
+function recipeIngredients(r){
+  return (r.ing||'').split('\n').map(l=>l.trim()).filter(Boolean)
+    .map(raw=>({raw, id:resolveLine(raw)}));
+}
+function matchStats(r){
+  const ings = recipeIngredients(r);
+  const known = ings.filter(i=>i.id);
+  const have = known.filter(i=>PANTRY.includes(i.id));
+  return {total:ings.length, known:known.length,
+    have:have.length, pct: known.length? Math.round(have.length/known.length*100):0,
+    missing: known.filter(i=>!PANTRY.includes(i.id))};
+}
+
+/* ============================================================
+   NAVIGATION
+   ============================================================ */
+$$('nav button').forEach(b=>b.onclick=()=>go(b.dataset.go));
+function go(name){
+  $$('.view').forEach(v=>v.classList.remove('on'));
+  $('#v-'+name).classList.add('on');
+  $$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===name));
+  if(name==='recipes') renderRecipes();
+  if(name==='pantry') renderPantry();
+  if(name==='cook') renderCook();
+  if(name==='list') renderListOut();
+  window.scrollTo(0,0);
+}
+function closeSheets(e){
+  if(e && !e.target.matches('[data-close]')) return;
+  $$('.sheet').forEach(s=>s.classList.remove('on'));
+  stopScan();
+}
+$$('[data-close]').forEach(el=>el.onclick=closeSheets);
+
+/* ============================================================
+   RECIPES — list + filter
+   ============================================================ */
+let catFilter = 'All';
+function renderCatFilter(){
+  const wrap=$('#catFilter'); wrap.innerHTML='';
+  ['All',...CATS].forEach(c=>{
+    const b=document.createElement('button');
+    b.className='pill'+(catFilter===c?' on':''); b.textContent=c;
+    b.onclick=()=>{catFilter=c; renderCatFilter(); renderRecipes();};
+    wrap.appendChild(b);
+  });
+}
+function renderRecipes(){
+  renderCatFilter();
+  const q = norm($('#recipeSearch').value);
+  const list=$('#recipeList'); list.innerHTML='';
+  let rs = RECIPES.filter(r=>{
+    const okCat = catFilter==='All' || (r.cats||[]).includes(catFilter);
+    const okQ = !q || norm(r.name).includes(q) || norm(r.ing).includes(q);
+    return okCat && okQ;
+  });
+  if(!rs.length){
+    list.innerHTML = `<div class="empty"><div class="gl">▤</div>
+      <p>${RECIPES.length? 'Nothing here under this filter.' : 'No recipes yet. Tap ＋ to add your first — by text, voice, or a photo of a recipe.'}</p></div>`;
+    return;
+  }
+  rs.forEach(r=>{
+    const st = matchStats(r);
+    const card=document.createElement('div'); card.className='card';
+    card.innerHTML = `
+      ${r.photo? `<img class="photo" src="${r.photo}">`:''}
+      <div class="body">
+        <h3>${esc(r.name||'Untitled')}</h3>
+        <div class="muted">${st.total} ingredient${st.total!==1?'s':''}</div>
+        <div class="tagline">${(r.cats||[]).map(c=>`<span class="tag">${c}</span>`).join('')}</div>
+      </div>`;
+    card.onclick=()=>openView(r.id);
+    list.appendChild(card);
+  });
+}
+$('#recipeSearch').oninput = renderRecipes;
+$('#addRecipeBtn').onclick = ()=>openEdit(null);
+
+/* ---------- recipe view ---------- */
+function openView(id){
+  const r = RECIPES.find(x=>x.id===id); if(!r) return;
+  const st = matchStats(r);
+  const ings = recipeIngredients(r);
+  $('#viewPanel').innerHTML = `
+    <div class="grab"></div>
+    <div class="row"><h2>${esc(r.name)}</h2>
+      <button class="iconbtn" style="margin-left:auto" data-close>✕</button></div>
+    ${r.photo? `<img src="${r.photo}" style="width:100%;border-radius:12px;margin-top:12px;max-height:230px;object-fit:cover">`:''}
+    <div class="tagline" style="margin-top:12px">${(r.cats||[]).map(c=>`<span class="tag">${c}</span>`).join('')}</div>
+    ${st.known? `<div class="matchnote" style="margin-top:12px"><b>${st.have}/${st.known}</b> ingredients on hand</div>
+      <div class="matchbar"><i style="width:${st.pct}%"></i></div>`:''}
+    <div class="lbl">Ingredients</div>
+    <div class="chips">${ings.map(i=>`<span class="chip ${i.id&&PANTRY.includes(i.id)?'have':''}"><b>${i.id&&PANTRY.includes(i.id)?'✓ ':''}</b>${esc(i.raw)}</span>`).join('')||'<span class="muted">None listed</span>'}</div>
+    <div class="lbl">Directions</div>
+    <div class="muted" style="white-space:pre-wrap;font-size:14px;color:var(--ink)">${esc(r.dir||'No directions yet.')}</div>
+    <div class="row" style="margin-top:24px;gap:10px">
+      <button class="btn grow" id="vEdit">Edit</button>
+      <button class="btn ghost" id="vAddList">Add missing to list</button>
+    </div>`;
+  $('#viewSheet').classList.add('on');
+  $('#viewPanel').querySelector('[data-close]').onclick=closeSheets;
+  $('#vEdit').onclick=()=>{ closeSheets({target:{matches:()=>true}}); openEdit(id); };
+  $('#vAddList').onclick=()=>{ addMissingToList([id]); closeSheets({target:{matches:()=>true}}); go('list'); };
+}
+
+/* ---------- recipe editor ---------- */
+let editId=null, editPhoto=null, editCats=[];
+function openEdit(id){
+  editId=id; const r = id? RECIPES.find(x=>x.id===id):null;
+  editPhoto = r?.photo || null; editCats = [...(r?.cats||[])];
+  $('#editTitle').textContent = r? 'Edit recipe':'New recipe';
+  $('#f_name').value = r?.name||''; $('#f_ing').value=r?.ing||''; $('#f_dir').value=r?.dir||'';
+  $('#photoPrev').style.display = editPhoto?'block':'none'; if(editPhoto)$('#photoPrev').src=editPhoto;
+  $('#photoState').textContent=''; $('#delRecipe').style.display = r?'block':'none';
+  renderEditCats();
+  $('#editSheet').classList.add('on');
+}
+function renderEditCats(){
+  const w=$('#f_cats'); w.innerHTML='';
+  CATS.forEach(c=>{
+    const b=document.createElement('button');
+    b.className='pill'+(editCats.includes(c)?' on':''); b.textContent=c;
+    b.onclick=()=>{ editCats.includes(c)? editCats=editCats.filter(x=>x!==c):editCats.push(c); renderEditCats(); };
+    w.appendChild(b);
+  });
+}
+$('#saveRecipe').onclick=()=>{
+  const name=$('#f_name').value.trim();
+  if(!name){ toast('Give it a name first'); return; }
+  const data={name, ing:$('#f_ing').value, dir:$('#f_dir').value, cats:[...editCats], photo:editPhoto};
+  if(editId){ Object.assign(RECIPES.find(x=>x.id===editId),data); }
+  else { RECIPES.unshift({id:uid(),...data}); }
+  saveR(); closeSheets({target:{matches:()=>true}}); renderRecipes(); toast('Saved');
+};
+$('#delRecipe').onclick=()=>{
+  if(!editId) return;
+  RECIPES=RECIPES.filter(x=>x.id!==editId); saveR();
+  closeSheets({target:{matches:()=>true}}); renderRecipes(); toast('Deleted');
+};
+
+/* photo attach */
+$('#photoPick').onclick=()=>$('#photoFile').click();
+$('#photoFile').onchange=e=>{
+  const f=e.target.files[0]; if(!f) return;
+  shrink(f, 1000, d=>{ editPhoto=d; $('#photoPrev').src=d; $('#photoPrev').style.display='block'; });
+};
+function shrink(file, max, cb){
+  const img=new Image(); const rd=new FileReader();
+  rd.onload=()=>{ img.onload=()=>{
+    let{width:w,height:h}=img; const s=Math.min(1,max/Math.max(w,h)); w*=s;h*=s;
+    const c=document.createElement('canvas'); c.width=w;c.height=h;
+    c.getContext('2d').drawImage(img,0,0,w,h); cb(c.toDataURL('image/jpeg',.82));
+  }; img.src=rd.result; };
+  rd.readAsDataURL(file);
+}
+
+/* ---------- OCR: photo of a recipe -> text (Anthropic vision) ---------- */
+$('#photoOcr').onclick=()=>$('#ocrFile').click();
+$('#ocrFile').onchange=e=>{
+  const f=e.target.files[0]; if(!f) return;
+  $('#photoState').innerHTML='<span class="spin"></span> reading…';
+  const rd=new FileReader();
+  rd.onload=async()=>{
+    const b64 = rd.result.split(',')[1];
+    const media = f.type||'image/jpeg';
+    try{
+      const res = await fetch('https://api.anthropic.com/v1/messages',{
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({ model:'claude-sonnet-4-6', max_tokens:1000,
+          messages:[{role:'user',content:[
+            {type:'image',source:{type:'base64',media_type:media,data:b64}},
+            {type:'text',text:'This is a photo of a recipe. Extract it. Respond ONLY as JSON, no prose, no markdown fences, shape: {"name":"","ingredients":["line",...],"directions":"text"}. Keep each ingredient as its own array item.'}
+          ]}]})
+      });
+      const data = await res.json();
+      let txt = (data.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('').trim();
+      txt = txt.replace(/```json|```/g,'').trim();
+      const obj = JSON.parse(txt);
+      if(obj.name && !$('#f_name').value) $('#f_name').value=obj.name;
+      if(obj.ingredients?.length) $('#f_ing').value=obj.ingredients.join('\n');
+      if(obj.directions) $('#f_dir').value=obj.directions;
+      $('#photoState').textContent='Done — check & edit';
+    }catch(err){ $('#photoState').textContent='Couldn’t read that one — try a clearer photo'; }
+  };
+  rd.readAsDataURL(f);
+};
+
+/* ---------- voice dictation (Web Speech) ---------- */
+function dictate(targetSel, stateSel){
+  const SR = window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){ $(stateSel).textContent='Voice not supported on this browser'; return; }
+  const rec=new SR(); rec.lang='en-US'; rec.interimResults=false; rec.continuous=false;
+  $(stateSel).innerHTML='<span class="spin"></span> listening…';
+  rec.onresult=e=>{ const t=e.results[0][0].transcript;
+    const ta=$(targetSel); ta.value += (ta.value?'\n':'')+t; $(stateSel).textContent='Added'; };
+  rec.onerror=()=>$(stateSel).textContent='Didn’t catch that';
+  rec.onend=()=>{ if($(stateSel).querySelector('.spin')) $(stateSel).textContent=''; };
+  rec.start();
+}
+$('#micIng').onclick=()=>dictate('#f_ing','#micIngState');
+$('#micDir').onclick=()=>dictate('#f_dir','#micDirState');
+
+/* ============================================================
+   PANTRY — autocomplete + chips
+   ============================================================ */
+function renderPantry(){
+  const w=$('#pantryChips'); w.innerHTML='';
+  if(!PANTRY.length){ w.innerHTML='<div class="empty" style="width:100%"><div class="gl">▦</div><p>Nothing on hand yet. Add what’s in your kitchen and the Can Make tab fills in.</p></div>'; return; }
+  PANTRY.forEach(id=>{
+    const c=document.createElement('span'); c.className='chip have';
+    c.innerHTML=`<b>${esc(DICT[id]?.label||id)}</b><span class="x">✕</span>`;
+    c.querySelector('.x').onclick=()=>{ PANTRY=PANTRY.filter(x=>x!==id); saveP(); renderPantry(); };
+    w.appendChild(c);
+  });
+}
+const pIn=$('#pantryInput'), pAc=$('#pantryAc');
+pIn.oninput=()=>{
+  const q=norm(pIn.value);
+  if(!q){ pAc.style.display='none'; return; }
+  const seen=new Set(), hits=[];
+  allKnownTerms().forEach(t=>{
+    if(t.term.includes(q) && !seen.has(t.id) && !PANTRY.includes(t.id)){ seen.add(t.id); hits.push(t); }
+  });
+  hits.sort((a,b)=>a.label.length-b.label.length);
+  let html = hits.slice(0,7).map(h=>`<div class="k" data-id="${h.id}">${esc(h.label)}</div>`).join('');
+  const exact = allKnownTerms().some(t=>t.term===q);
+  if(!exact) html += `<div class="add" data-new="${esc(pIn.value.trim())}">＋ Add “${esc(pIn.value.trim())}” as new ingredient</div>`;
+  pAc.innerHTML=html; pAc.style.display='block';
+  pAc.querySelectorAll('[data-id]').forEach(d=>d.onclick=()=>addPantry(d.dataset.id));
+  pAc.querySelectorAll('[data-new]').forEach(d=>d.onclick=()=>addPantry(addKnown(d.dataset.new)));
+};
+function addPantry(id){ if(!PANTRY.includes(id)){ PANTRY.push(id); saveP(); } pIn.value=''; pAc.style.display='none'; renderPantry(); }
+document.addEventListener('click',e=>{ if(!e.target.closest('.ac')) $$('.aclist').forEach(a=>a.style.display='none'); });
+
+/* ============================================================
+   COOK — cross-check
+   ============================================================ */
+let cookCat='All', onlyMake=false;
+function renderCookSeg(){
+  const w=$('#cookCatSeg'); w.innerHTML='';
+  ['All',...CATS].forEach(c=>{
+    const b=document.createElement('button'); b.textContent=c; b.className=cookCat===c?'on':'';
+    b.onclick=()=>{cookCat=c; renderCookSeg(); renderCook();}; w.appendChild(b);
+  });
+}
+$('#onlyCanMake').onclick=function(){ onlyMake=!onlyMake; this.classList.toggle('on',onlyMake); renderCook(); };
+function renderCook(){
+  renderCookSeg();
+  const list=$('#cookList'); list.innerHTML='';
+  if(!PANTRY.length){ list.innerHTML='<div class="empty"><div class="gl">✶</div><p>Add ingredients in the Pantry tab, then I’ll rank recipes by what you can make.</p></div>'; return; }
+  let rows = RECIPES
+    .filter(r=> cookCat==='All' || (r.cats||[]).includes(cookCat))
+    .map(r=>({r,st:matchStats(r)}))
+    .filter(x=>x.st.known>0)
+    .sort((a,b)=> b.st.pct-a.st.pct || a.st.missing.length-b.st.missing.length);
+  if(onlyMake) rows = rows.filter(x=>x.st.missing.length===0);
+  if(!rows.length){ list.innerHTML='<div class="empty"><div class="gl">✶</div><p>No matches under these filters yet.</p></div>'; return; }
+  rows.forEach(({r,st})=>{
+    const card=document.createElement('div'); card.className='card';
+    const can = st.missing.length===0;
+    card.innerHTML=`<div class="body">
+      <div class="row"><h3 class="grow">${esc(r.name)}</h3>
+        ${can?'<span class="tag" style="color:var(--accent2);background:rgba(155,191,115,.15)">Ready</span>':''}</div>
+      <div class="tagline">${(r.cats||[]).map(c=>`<span class="tag">${c}</span>`).join('')}</div>
+      <div class="matchbar"><i style="width:${st.pct}%"></i></div>
+      <div class="matchnote"><b>${st.have}/${st.known}</b> on hand${st.missing.length?` · missing ${st.missing.map(m=>esc(DICT[m.id]?.label||m.raw)).join(', ')}`:' · you can make this now'}</div>
+    </div>`;
+    card.onclick=()=>openView(r.id);
+    list.appendChild(card);
+  });
+}
+
+/* ============================================================
+   LIST — pick recipes -> combined missing list w/ toggles
+   ============================================================ */
+let LIST = store.get('list', []); // [{id, label, have:false, from:[]}]
+function saveL(){ store.set('list',LIST); }
+$('#pickRecipesBtn').onclick=openPicker;
+let pickSel=new Set();
+function openPicker(){
+  pickSel=new Set();
+  const w=$('#pickList'); w.innerHTML='';
+  if(!RECIPES.length){ w.innerHTML='<div class="muted">No recipes to pick yet.</div>'; }
+  RECIPES.forEach(r=>{
+    const row=document.createElement('div'); row.className='listrow';
+    row.innerHTML=`<div class="check"></div><div class="nm">${esc(r.name)}</div>`;
+    row.onclick=()=>{ if(pickSel.has(r.id)){pickSel.delete(r.id);row.classList.remove('got');}
+      else{pickSel.add(r.id);row.classList.add('got');} };
+    w.appendChild(row);
+  });
+  $('#pickSheet').classList.add('on');
+}
+$('#buildList').onclick=()=>{ addMissingToList([...pickSel]); closeSheets({target:{matches:()=>true}}); renderListOut(); };
+function addMissingToList(ids){
+  ids.forEach(rid=>{
+    const r=RECIPES.find(x=>x.id===rid); if(!r) return;
+    recipeIngredients(r).forEach(i=>{
+      const key = i.id || norm(i.raw);
+      const label = i.id? DICT[i.id].label : i.raw;
+      const have = i.id? PANTRY.includes(i.id) : false;
+      let row = LIST.find(x=>x.key===key);
+      if(!row){ row={key,label,have,from:[r.name]}; LIST.push(row); }
+      else if(!row.from.includes(r.name)) row.from.push(r.name);
+    });
+  });
+  saveL();
+}
+function renderListOut(){
+  const w=$('#listOut'); w.innerHTML='';
+  if(!LIST.length){ w.innerHTML='<div class="empty"><div class="gl">✚</div><p>Empty. Choose recipes above and their ingredients gather here.</p></div>'; return; }
+  // need vs have groups
+  const groups=[['Need',LIST.filter(x=>!x.have)],['Have',LIST.filter(x=>x.have)]];
+  groups.forEach(([title,items])=>{
+    if(!items.length) return;
+    const h=document.createElement('div'); h.className='sectiontitle'; h.textContent=title+' · '+items.length; w.appendChild(h);
+    items.forEach(it=>{
+      const row=document.createElement('div'); row.className='listrow'+(it.have?' got':'');
+      row.innerHTML=`<div class="check">${it.have?'✓':''}</div>
+        <div class="nm">${esc(it.label)}<div class="qtag">${esc(it.from.join(', '))}</div></div>
+        <span class="x" style="color:var(--faint);font-size:18px;padding:6px">✕</span>`;
+      row.querySelector('.nm').onclick=()=>{ it.have=!it.have; saveL(); renderListOut(); };
+      row.querySelector('.check').onclick=()=>{ it.have=!it.have; saveL(); renderListOut(); };
+      row.querySelector('.x').onclick=()=>{ LIST=LIST.filter(x=>x!==it); saveL(); renderListOut(); };
+      w.appendChild(row);
+    });
+  });
+  const clr=document.createElement('button'); clr.className='btn ghost sm'; clr.style.marginTop='18px';
+  clr.textContent='Clear list'; clr.onclick=()=>{ LIST=[]; saveL(); renderListOut(); };
+  w.appendChild(clr);
+}
+
+/* ============================================================
+   BARCODE SCANNER (ZXing — works in iOS Safari)
+   ============================================================ */
+let zx=null;
+$('#scanBtn').onclick=startScan;
+async function startScan(){
+  $('#scanSheet').classList.add('on');
+  $('#scanHint').textContent='Starting camera…';
+  if(!window.ZXing){ $('#scanHint').textContent='Scanner library failed to load (need internet).'; return; }
+  try{
+    zx = new ZXing.BrowserMultiFormatReader();
+    zx.decodeFromConstraints(
+      {video:{facingMode:'environment'}}, 'scanvid',
+      (result,err)=>{ if(result){ const code=result.getText(); stopScan(); lookupBarcode(code); } }
+    );
+    $('#scanHint').textContent='Point at a product barcode…';
+  }catch(e){ $('#scanHint').textContent='Camera blocked. Allow camera access in Safari settings.'; }
+}
+function stopScan(){ try{ zx?.reset(); }catch{} zx=null; }
+$('#scanClose').onclick=()=>{ stopScan(); closeSheets({target:{matches:()=>true}}); };
+async function lookupBarcode(code){
+  closeSheets({target:{matches:()=>true}});
+  toast('Looking up '+code+'…');
+  try{
+    const r=await fetch('https://world.openfoodfacts.org/api/v0/product/'+encodeURIComponent(code)+'.json');
+    const d=await r.json();
+    const name = d?.product?.product_name || d?.product?.generic_name;
+    if(!name){ toast('Product not found — type it instead'); go('pantry'); return; }
+    // try to map to a known ingredient, else add as new known
+    let id = resolveLine(name) || addKnown(name);
+    addPantry(id); go('pantry'); toast('Added '+(DICT[id]?.label||name));
+  }catch(e){ toast('Lookup failed (need internet)'); }
+}
+
+/* ---------- util ---------- */
+function esc(s){ return (s==null?'':String(s)).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+/* ---------- boot ---------- */
+renderRecipes();
+</script>
+</body>
+</html>
