@@ -106,6 +106,23 @@
     font-size:13px;color:var(--dim)}
   .chip.have{border-color:rgba(155,191,115,.5)}
   .chip.have b{color:var(--accent2)}
+  /* pantry rows with editable amounts */
+  .pantryrow{display:flex;align-items:center;gap:10px;padding:11px 4px;border-bottom:1px solid var(--line)}
+  .pantryrow:last-child{border:none}
+  .pantryrow .pname{flex:1;font-size:15px;font-weight:600}
+  .amtbtn{font-size:12.5px;font-weight:600;color:var(--faint);background:var(--panel2);
+    border:1px dashed var(--line);border-radius:8px;padding:6px 11px;white-space:nowrap}
+  .amtbtn.set{color:var(--accent2);border-style:solid;border-color:rgba(155,191,115,.4)}
+  .pantryrow .x{width:22px;height:22px;border-radius:50%;background:var(--panel2);display:grid;
+    place-items:center;font-size:13px;color:var(--dim);flex:none}
+  #amtUnit{appearance:none;-webkit-appearance:none}
+  /* settings toggle switch */
+  .toggle{width:50px;height:30px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);
+    flex:none;position:relative;transition:background .18s;margin-top:2px}
+  .toggle .knob{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;
+    background:var(--dim);transition:transform .18s,background .18s}
+  .toggle.on{background:var(--accent2);border-color:var(--accent2)}
+  .toggle.on .knob{transform:translateX(20px);background:#16130f}
   /* recipe editor ingredient recognition readout */
   .ingstatus{margin-top:8px;display:flex;flex-direction:column;gap:5px}
   .ingstatus .ln{display:flex;align-items:center;gap:8px;font-size:13px}
@@ -117,6 +134,7 @@
   .ingstatus .add{margin-left:auto;font-size:12px;font-weight:600;color:var(--accent);
     background:var(--panel2);border:1px solid var(--line);padding:4px 10px;border-radius:7px}
   .chip.unk{border-color:rgba(217,164,65,.5);cursor:pointer}
+  .chip.short{border-color:rgba(217,164,65,.5)}
   /* fullscreen photo viewer with pinch/zoom */
   .photoview{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.96);display:none;
     align-items:center;justify-content:center;overflow:hidden;touch-action:none}
@@ -365,6 +383,24 @@
   </div>
 </div>
 
+<!-- ============ amount editor sheet ============ -->
+<div class="sheet" id="amtSheet">
+  <div class="scrim" data-close></div>
+  <div class="panel">
+    <div class="grab"></div>
+    <div class="row"><h2 id="amtTitle">Set amount</h2><button class="iconbtn" style="margin-left:auto" data-close>✕</button></div>
+    <div class="muted">Optional — leave blank to just track that you have it.</div>
+    <div class="row" style="margin-top:16px;gap:10px">
+      <input class="field" id="amtQty" inputmode="decimal" placeholder="Amount" style="flex:1">
+      <select class="field" id="amtUnit" style="flex:1"></select>
+    </div>
+    <div class="row" style="margin-top:18px;gap:10px">
+      <button class="btn ghost grow" id="amtClear">Clear</button>
+      <button class="btn grow" id="amtSave">Save</button>
+    </div>
+  </div>
+</div>
+
 <!-- ============ share recipe sheet ============ -->
 <div class="sheet" id="shareSheet">
   <div class="scrim" data-close></div>
@@ -428,6 +464,14 @@
   <div class="panel">
     <div class="grab"></div>
     <div class="row"><h2>Settings</h2><button class="iconbtn" style="margin-left:auto" data-close>✕</button></div>
+    <div class="lbl">Quantity tracking</div>
+    <div class="row" style="gap:12px;align-items:flex-start">
+      <div class="grow">
+        <div style="font-size:15px;font-weight:600">Track amounts & conversions</div>
+        <div class="muted" style="margin-top:3px">Set amounts on recipes and pantry items, and cross-check quantities (incl. cup↔oz where possible). Still a work in progress — unit conversion covers common ingredients only.</div>
+      </div>
+      <button id="qtyToggle" class="toggle" role="switch" aria-label="Quantity tracking"><span class="knob"></span></button>
+    </div>
     <div class="lbl">Theme</div>
     <div id="themeGrid" style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px"></div>
     <div class="muted" style="margin-top:18px">Your theme is saved on this device.</div>
@@ -505,6 +549,84 @@ const SEED = [
   ['vodka',[]],['orange juice',['oj']],['coffee',[]],['cream cheese',[]],['bread',[]]
 ];
 const norm = s => s.toLowerCase().replace(/[^a-z0-9 ]/g,'').replace(/\s+/g,' ').trim();
+
+/* ============================================================
+   UNITS + CONVERSION ENGINE
+   ============================================================ */
+const UNITS = {
+  ct:  {dim:'count', to:1,       label:''},
+  // volume, base = mL
+  tsp: {dim:'vol', to:4.92892,  label:'tsp'},
+  tbsp:{dim:'vol', to:14.7868,  label:'tbsp'},
+  floz:{dim:'vol', to:29.5735,  label:'fl oz'},
+  cup: {dim:'vol', to:236.588,  label:'cup'},
+  ml:  {dim:'vol', to:1,        label:'mL'},
+  l:   {dim:'vol', to:1000,     label:'L'},
+  // weight, base = g
+  g:   {dim:'wt', to:1,         label:'g'},
+  kg:  {dim:'wt', to:1000,      label:'kg'},
+  oz:  {dim:'wt', to:28.3495,   label:'oz'},
+  lb:  {dim:'wt', to:453.592,   label:'lb'},
+};
+// dropdown order (mixed, grouped by type)
+const UNIT_ORDER = ['ct','tsp','tbsp','floz','cup','ml','l','g','kg','oz','lb'];
+// density g/mL for common volume<->weight ingredients (keyed by dict id)
+const DENSITY = { milk:1.03, water:1.0, flour:0.53, sugar:0.85, 'brown sugar':0.93,
+  butter:0.911, honey:1.42, 'olive oil':0.91, 'vegetable oil':0.92, 'heavy cream':1.0,
+  yogurt:1.03, rice:0.85, cocoa:0.52, oats:0.41, salt:1.22, 'orange juice':1.04 };
+function densityFor(id){ return DENSITY[id] || (DICT[id] && DICT[id].density) || null; }
+
+// convert qty fromU -> toU. returns number, or null if not safely convertible
+function convertQty(qty, fromU, toU, density){
+  const a=UNITS[fromU], b=UNITS[toU];
+  if(!a||!b) return null;
+  if(a.dim===b.dim){ return a.dim==='count'? qty : qty*a.to/b.to; }
+  if((a.dim==='vol'&&b.dim==='wt')||(a.dim==='wt'&&b.dim==='vol')){
+    if(!density) return null;
+    if(a.dim==='vol') return (qty*a.to*density)/b.to;
+    return ((qty*a.to)/density)/b.to;
+  }
+  return null;
+}
+// parse a leading quantity + unit from a recipe line: "2 tbsp peanut butter", "1/2 cup", "3 eggs"
+const FRAC = {'½':0.5,'¼':0.25,'¾':0.75,'⅓':1/3,'⅔':2/3,'⅛':0.125};
+const UNIT_WORDS = {
+  tsp:'tsp',teaspoon:'tsp',teaspoons:'tsp', tbsp:'tbsp',tablespoon:'tbsp',tablespoons:'tbsp',
+  'fl oz':'floz',floz:'floz','fluid ounce':'floz','fluid ounces':'floz',
+  cup:'cup',cups:'cup', ml:'ml',milliliter:'ml',milliliters:'ml',millilitre:'ml',
+  l:'l',liter:'l',liters:'l',litre:'l',litres:'l',
+  g:'g',gram:'g',grams:'g', kg:'kg',kilogram:'kg',kilograms:'kg',
+  oz:'oz',ounce:'oz',ounces:'oz', lb:'lb',lbs:'lb',pound:'lb',pounds:'lb'
+};
+function parseQtyUnit(line){
+  let s=line.trim();
+  // leading number (incl fraction like 1/2 or unicode ½ or "1 1/2")
+  let m=s.match(/^(\d+\s+\d+\/\d+|\d+\/\d+|\d*\.?\d+)\s*([½¼¾⅓⅔⅛])?\s*/);
+  let qty=null, rest=s;
+  if(m){
+    let num=m[1];
+    if(num.includes('/')){
+      const parts=num.trim().split(/\s+/);
+      if(parts.length===2){ const [a,b]=parts[1].split('/'); qty=parseInt(parts[0])+(+a/+b); }
+      else { const [a,b]=num.split('/'); qty=+a/+b; }
+    } else qty=parseFloat(num);
+    if(m[2]) qty=(qty||0)+FRAC[m[2]];
+    rest=s.slice(m[0].length);
+  } else {
+    const fm=s.match(/^([½¼¾⅓⅔⅛])\s*/);
+    if(fm){ qty=FRAC[fm[1]]; rest=s.slice(fm[0].length); }
+  }
+  if(qty===null) return {qty:null, unit:null, name:line.trim()};
+  // optional unit word
+  const um=rest.match(/^([a-zA-Z]+)\b\.?\s*/);
+  let unit='ct';
+  if(um){
+    const w=um[1].toLowerCase();
+    if(UNIT_WORDS[w]){ unit=UNIT_WORDS[w]; rest=rest.slice(um[0].length); }
+  }
+  return {qty, unit, name:rest.trim()};
+}
+
 // build dictionary: id -> {label, aliases[]}
 function loadDict(){
   let d = store.get('dict', null);
@@ -543,27 +665,54 @@ function addKnown(label){
 
 /* ---------- data ---------- */
 let RECIPES = store.get('recipes', []);
-let PANTRY  = store.get('pantry', []);   // array of ids
+let PANTRY  = store.get('pantry', []);   // array of ids OR {id,qty,unit}
+// migrate old plain-string pantry entries to objects (qty/unit optional)
+PANTRY = PANTRY.map(p => typeof p==='string' ? {id:p, qty:null, unit:null} : p);
 function saveR(){ store.set('recipes',RECIPES); }
 function saveP(){ store.set('pantry',PANTRY); }
+function pantryHas(id){ return PANTRY.some(p=>p.id===id); }
+function pantryGet(id){ return PANTRY.find(p=>p.id===id); }
+function pantryIds(){ return PANTRY.map(p=>p.id); }
 
-/* parse a recipe's ingredient lines into {raw, id} */
+/* parse a recipe's ingredient lines into {raw, id, qty, unit, name} */
 function recipeIngredients(r){
   return (r.ing||'').split('\n').map(l=>l.trim()).filter(Boolean)
-    .map(raw=>({raw, id:resolveLine(raw)}));
+    .map(raw=>{ const q=parseQtyUnit(raw); return {raw, id:resolveLine(raw), qty:q.qty, unit:q.unit}; });
+}
+/* master toggle: quantity tracking on/off (default off) */
+function qtyOn(){ return store.get('qtyMode', false)===true; }
+
+/* quantity-aware check for one ingredient against pantry.
+   returns {state:'have'|'short'|'none'|'unknownqty', detail} */
+function checkIngredient(i){
+  if(!i.id) return {state:'none'};
+  const p = pantryGet(i.id);
+  if(!p) return {state:'none'};
+  // when quantity mode is off, or either side lacks a quantity, fall back to simple have/don't-have
+  if(!qtyOn() || i.qty==null || p.qty==null || !i.unit || !p.unit) return {state:'have'};
+  const conv = convertQty(p.qty, p.unit, i.unit, densityFor(i.id));
+  if(conv==null) return {state:'unknownqty'};          // can't compare units safely
+  return conv+1e-9 >= i.qty ? {state:'have', detail:{have:conv, need:i.qty, unit:i.unit}}
+                            : {state:'short', detail:{have:conv, need:i.qty, unit:i.unit}};
 }
 function matchStats(r){
   const ings = recipeIngredients(r);
   const known = ings.filter(i=>i.id);
   const unknown = ings.filter(i=>!i.id);
-  const have = known.filter(i=>PANTRY.includes(i.id));
-  // denominator is ALL ingredients; unrecognized lines count as "not on hand"
+  const checks = known.map(i=>({i, c:checkIngredient(i)}));
+  const have = checks.filter(x=>x.c.state==='have');
+  const short = checks.filter(x=>x.c.state==='short');
+  const missing = checks.filter(x=>x.c.state==='none');
+  const cantcompare = checks.filter(x=>x.c.state==='unknownqty');
   return {
     total:ings.length, known:known.length, unknown:unknown.length,
     have:have.length,
     pct: ings.length? Math.round(have.length/ings.length*100):0,
-    missing: known.filter(i=>!PANTRY.includes(i.id)),
-    unknownLines: unknown
+    missing: missing.map(x=>x.i),
+    short: short.map(x=>({i:x.i, d:x.c.detail})),
+    cantcompare: cantcompare.map(x=>x.i),
+    unknownLines: unknown,
+    checks
   };
 }
 
@@ -705,9 +854,16 @@ function openView(id){
     ${st.unknown? `<div class="muted" style="margin-top:7px;color:var(--warn)">⚠ ${st.unknown} ingredient${st.unknown>1?'s':''} not recognized — counted as "not on hand". Tap to teach the app.</div>`:''}
     <div class="lbl">Ingredients</div>
     <div class="chips">${ings.map(i=>{
-        const have = i.id&&PANTRY.includes(i.id);
         const unk = !i.id;
-        return `<span class="chip ${have?'have':''} ${unk?'unk':''}" ${unk?`data-learn="${esc(i.raw)}"`:''}>${have?'<b>✓ </b>':''}${unk?'<b style="color:var(--warn)">? </b>':''}${esc(i.raw)}</span>`;
+        const c = checkIngredient(i);
+        let cls='', mark='', extra='';
+        if(unk){ cls='unk'; mark='<b style="color:var(--warn)">? </b>'; }
+        else if(c.state==='have'){ cls='have'; mark='<b>✓ </b>';
+          if(c.detail) extra=` <span style="color:var(--faint);font-size:12px">(have ${fmtQty(c.detail.have)} ${UNITS[c.detail.unit].label})</span>`; }
+        else if(c.state==='short'){ cls='short'; mark='<b style="color:var(--warn)">▽ </b>';
+          extra=` <span style="color:var(--warn);font-size:12px">(only ${fmtQty(c.detail.have)} of ${fmtQty(c.detail.need)} ${UNITS[c.detail.unit].label})</span>`; }
+        else if(c.state==='unknownqty'){ cls='unk'; extra=' <span style="color:var(--faint);font-size:12px">(can’t compare units)</span>'; }
+        return `<span class="chip ${cls}" ${unk?`data-learn="${esc(i.raw)}"`:''}>${mark}${esc(i.raw)}${extra}</span>`;
       }).join('')||'<span class="muted">None listed</span>'}</div>
     <div class="lbl">Directions</div>
     <div class="muted" style="white-space:pre-wrap;font-size:14px;color:var(--ink)">${esc(r.dir||'No directions yet.')}</div>
@@ -1008,20 +1164,45 @@ $('#micDir').onclick=()=>dictate('#f_dir','#micDirState');
 function renderPantry(){
   const w=$('#pantryChips'); w.innerHTML='';
   if(!PANTRY.length){ w.innerHTML='<div class="empty" style="width:100%"><div class="gl">▦</div><p>Nothing on hand yet. Add what’s in your kitchen and the Can Make tab fills in.</p></div>'; return; }
-  PANTRY.forEach(id=>{
-    const c=document.createElement('span'); c.className='chip have';
-    c.innerHTML=`<b>${esc(DICT[id]?.label||id)}</b><span class="x">✕</span>`;
-    c.querySelector('.x').onclick=()=>{ PANTRY=PANTRY.filter(x=>x!==id); saveP(); renderPantry(); };
-    w.appendChild(c);
+  PANTRY.forEach(p=>{
+    const row=document.createElement('div'); row.className='pantryrow';
+    const amtTxt = p.qty!=null ? `${fmtQty(p.qty)} ${UNITS[p.unit||'ct']?.label||''}`.trim() : 'set amount';
+    row.innerHTML=`
+      <span class="pname">${esc(DICT[p.id]?.label||p.id)}</span>
+      ${qtyOn()? `<button class="amtbtn ${p.qty!=null?'set':''}">${amtTxt||'set amount'}</button>`:''}
+      <span class="x">✕</span>`;
+    row.querySelector('.x').onclick=()=>{ PANTRY=PANTRY.filter(x=>x!==p); saveP(); renderPantry(); };
+    const ab=row.querySelector('.amtbtn'); if(ab) ab.onclick=()=>openAmt(p.id, p, (q,u)=>{ p.qty=q; p.unit=u; saveP(); renderPantry(); });
+    w.appendChild(row);
   });
 }
+function fmtQty(n){ return Number.isInteger(n)? n : Math.round(n*100)/100; }
+
+/* amount editor — shared by pantry (and could be reused). cb(qty,unit) */
+function openAmt(id, cur, cb){
+  $('#amtTitle').textContent = DICT[id]?.label || 'Set amount';
+  const sel=$('#amtUnit');
+  sel.innerHTML = UNIT_ORDER.map(u=>`<option value="${u}">${u==='ct'?'count (no unit)':UNITS[u].label}</option>`).join('');
+  $('#amtQty').value = cur && cur.qty!=null ? cur.qty : '';
+  sel.value = (cur && cur.unit) || 'ct';
+  $('#amtSheet').classList.add('on');
+  setTimeout(()=>$('#amtQty').focus(),80);
+  $('#amtSave').onclick=()=>{
+    const v=parseFloat($('#amtQty').value);
+    if(isNaN(v)){ cb(null,null); } else { cb(v, sel.value); }
+    closeSheets({target:{matches:()=>true}});
+  };
+  $('#amtClear').onclick=()=>{ cb(null,null); closeSheets({target:{matches:()=>true}}); };
+}
+
+
 const pIn=$('#pantryInput'), pAc=$('#pantryAc');
 pIn.oninput=()=>{
   const q=norm(pIn.value);
   if(!q){ pAc.style.display='none'; return; }
   const seen=new Set(), hits=[];
   allKnownTerms().forEach(t=>{
-    if(t.term.includes(q) && !seen.has(t.id) && !PANTRY.includes(t.id)){ seen.add(t.id); hits.push(t); }
+    if(t.term.includes(q) && !seen.has(t.id) && !pantryHas(t.id)){ seen.add(t.id); hits.push(t); }
   });
   hits.sort((a,b)=>a.label.length-b.label.length);
   let html = hits.slice(0,7).map(h=>`<div class="k" data-id="${h.id}">${esc(h.label)}</div>`).join('');
@@ -1031,7 +1212,7 @@ pIn.oninput=()=>{
   pAc.querySelectorAll('[data-id]').forEach(d=>d.onclick=()=>addPantry(d.dataset.id));
   pAc.querySelectorAll('[data-new]').forEach(d=>d.onclick=()=>addPantry(addKnown(d.dataset.new)));
 };
-function addPantry(id){ if(!PANTRY.includes(id)){ PANTRY.push(id); saveP(); } pIn.value=''; pAc.style.display='none'; renderPantry(); }
+function addPantry(id, qty, unit){ if(!pantryHas(id)){ PANTRY.push({id, qty:qty??null, unit:unit??null}); saveP(); } pIn.value=''; pAc.style.display='none'; renderPantry(); }
 document.addEventListener('click',e=>{ if(!e.target.closest('.ac')) $$('.aclist').forEach(a=>a.style.display='none'); });
 
 /* ============================================================
@@ -1054,19 +1235,25 @@ function renderCook(){
     .filter(r=> cookCat==='All' || (r.cats||[]).includes(cookCat))
     .map(r=>({r,st:matchStats(r)}))
     .filter(x=>x.st.total>0)
-    .sort((a,b)=> b.st.pct-a.st.pct || (a.st.missing.length+a.st.unknown)-(b.st.missing.length+b.st.unknown));
-  if(onlyMake) rows = rows.filter(x=>x.st.missing.length===0 && x.st.unknown===0);
+    .sort((a,b)=> b.st.pct-a.st.pct || (a.st.missing.length+a.st.short.length+a.st.unknown)-(b.st.missing.length+b.st.short.length+b.st.unknown));
+  if(onlyMake) rows = rows.filter(x=>x.st.missing.length===0 && x.st.short.length===0 && x.st.unknown===0);
   if(!rows.length){ list.innerHTML='<div class="empty"><div class="gl">✶</div><p>No matches under these filters yet.</p></div>'; return; }
   rows.forEach(({r,st})=>{
     const card=document.createElement('div'); card.className='card';
-    const can = st.missing.length===0 && st.unknown===0;
+    const can = st.missing.length===0 && st.short.length===0 && st.unknown===0;
     const missTxt = st.missing.map(m=>esc(DICT[m.id]?.label||m.raw)).join(', ');
+    const shortTxt = st.short.map(s=>esc(DICT[s.i.id]?.label||s.i.raw)).join(', ');
+    const parts=[];
+    if(st.missing.length) parts.push(`missing ${missTxt}`);
+    if(st.short.length) parts.push(`low on ${shortTxt}`);
+    if(st.unknown) parts.push(`${st.unknown} unrecognized`);
+    if(!parts.length) parts.push('you can make this now');
     card.innerHTML=`<div class="body">
       <div class="row"><h3 class="grow">${esc(r.name)}</h3>
         ${can?'<span class="tag" style="color:var(--accent2);background:rgba(155,191,115,.15)">Ready</span>':''}</div>
       <div class="tagline">${(r.cats||[]).map(c=>`<span class="tag">${c}</span>`).join('')}</div>
       <div class="matchbar"><i style="width:${st.pct}%"></i></div>
-      <div class="matchnote"><b>${st.have}/${st.total}</b> on hand${st.missing.length?` · missing ${missTxt}`:''}${st.unknown?` · ${st.unknown} unrecognized`:(!st.missing.length?' · you can make this now':'')}</div>
+      <div class="matchnote"><b>${st.have}/${st.total}</b> on hand · ${parts.join(' · ')}</div>
     </div>`;
     card.onclick=()=>openView(r.id);
     list.appendChild(card);
@@ -1100,7 +1287,7 @@ function addMissingToList(ids){
     recipeIngredients(r).forEach(i=>{
       const key = i.id || norm(i.raw);
       const label = i.id? DICT[i.id].label : i.raw;
-      const have = i.id? PANTRY.includes(i.id) : false;
+      const have = i.id? pantryHas(i.id) : false;
       let row = LIST.find(x=>x.key===key);
       if(!row){ row={key,label,have,from:[r.name]}; LIST.push(row); }
       else if(!row.from.includes(r.name)) row.from.push(r.name);
@@ -1127,7 +1314,7 @@ function renderListOut(){
         // checking off a recognized item adds it to the pantry on-hand list
         if(it.have){
           const id = (it.key && DICT[it.key]) ? it.key : resolveLine(it.label);
-          if(id && !PANTRY.includes(id)){ PANTRY.push(id); saveP(); toast('Added “'+DICT[id].label+'” to Pantry'); }
+          if(id && !pantryHas(id)){ PANTRY.push({id,qty:null,unit:null}); saveP(); toast('Added “'+DICT[id].label+'” to Pantry'); }
         }
         saveL(); renderListOut();
       };
@@ -1332,7 +1519,15 @@ function renderThemeGrid(){
     g.appendChild(b);
   });
 }
-$('#settingsBtn').onclick=()=>{ renderThemeGrid(); $('#settingsSheet').classList.add('on'); };
+$('#settingsBtn').onclick=()=>{ renderThemeGrid(); syncQtyToggle(); $('#settingsSheet').classList.add('on'); };
+function syncQtyToggle(){
+  const t=$('#qtyToggle'); t.classList.toggle('on', qtyOn());
+  t.onclick=()=>{ store.set('qtyMode', !qtyOn()); syncQtyToggle();
+    // refresh whatever view is active so the change shows immediately
+    const active=$$('.view.on')[0]; if(active){ const id=active.id.replace('v-',''); 
+      if(id==='pantry')renderPantry(); else if(id==='cook')renderCook(); else if(id==='recipes')renderRecipes(); }
+  };
+}
 
 /* ---------- boot ---------- */
 applyTheme(store.get('theme','mono'));
