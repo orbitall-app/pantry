@@ -3,17 +3,47 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Larder</title>
+<title>Rummage</title>
+<meta name="apple-mobile-web-app-title" content="Rummage">
+<link rel="apple-touch-icon" href="data:image/png;base64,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">
+
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <style>
-  :root{
-    --bg:#161310; --panel:#211d18; --panel2:#2b251e; --line:#3a3128;
-    --ink:#f3ead9; --dim:#a99a82; --faint:#6f6453;
-    --accent:#e8714e;        /* persimmon */
-    --accent2:#9bbf73;       /* sage — "you have it" */
-    --warn:#d9a441;
-    --r:14px;
-    --shadow:0 8px 30px rgba(0,0,0,.45);
-  }
+  :root{ --r:14px; --shadow:0 8px 30px rgba(0,0,0,.45); }
+  /* ---- themes (10) ---- default applied when no data-theme ---- */
+  :root,[data-theme="ember"]{   /* warm dark — default */
+    --bg:#161310;--panel:#211d18;--panel2:#2b251e;--line:#3a3128;
+    --ink:#f3ead9;--dim:#a99a82;--faint:#6f6453;--accent:#e8714e;--accent2:#9bbf73;--warn:#d9a441;}
+  [data-theme="midnight"]{      /* cool slate */
+    --bg:#0f1419;--panel:#181f29;--panel2:#212b38;--line:#2e3a4a;
+    --ink:#e8eef5;--dim:#8b9bb0;--faint:#5b6b7d;--accent:#5b9cff;--accent2:#4fd1b5;--warn:#f0b65a;}
+  [data-theme="forest"]{        /* deep green */
+    --bg:#10160f;--panel:#19211a;--panel2:#222d22;--line:#33402f;
+    --ink:#eaf2e2;--dim:#9bb08a;--faint:#677a5c;--accent:#86c34a;--accent2:#e0a85a;--warn:#e6c34a;}
+  [data-theme="plum"]{          /* purple dusk */
+    --bg:#15101a;--panel:#1f1827;--panel2:#2a2034;--line:#3b2f47;
+    --ink:#f0e8f5;--dim:#aa9ab8;--faint:#74647f;--accent:#b574e8;--accent2:#5fc9d1;--warn:#e6a84a;}
+  [data-theme="rose"]{          /* warm rosewood */
+    --bg:#1a1113;--panel:#26191c;--panel2:#322227;--line:#45313a;
+    --ink:#f7e8ec;--dim:#bf9aa4;--faint:#83646e;--accent:#ff6b88;--accent2:#e0b15a;--warn:#e8a04a;}
+  [data-theme="ocean"]{         /* teal deep */
+    --bg:#0c1718;--panel:#142224;--panel2:#1c2f31;--line:#294143;
+    --ink:#e2f2f2;--dim:#88b0b0;--faint:#577777;--accent:#2fc9c9;--accent2:#f0935a;--warn:#ecc44a;}
+  [data-theme="paper"]{         /* light / cream */
+    --bg:#f4efe6;--panel:#fffdf8;--panel2:#ece4d6;--line:#d9cdba;
+    --ink:#2c261d;--dim:#6f6453;--faint:#a99a82;--accent:#d4622e;--accent2:#5a8c3a;--warn:#c79320;
+    --shadow:0 8px 30px rgba(120,100,70,.18);}
+  [data-theme="frost"]{         /* light / cool */
+    --bg:#eef2f7;--panel:#ffffff;--panel2:#e1e8f0;--line:#cbd6e2;
+    --ink:#1e2832;--dim:#5b6b7d;--faint:#8b9bb0;--accent:#2f6fe0;--accent2:#1ba588;--warn:#d99320;
+    --shadow:0 8px 30px rgba(60,80,110,.16);}
+  [data-theme="mono"]{          /* neutral grayscale dark */
+    --bg:#141414;--panel:#1e1e1e;--panel2:#292929;--line:#3a3a3a;
+    --ink:#f0f0f0;--dim:#9a9a9a;--faint:#666;--accent:#e0e0e0;--accent2:#9bbf73;--warn:#d9a441;}
+  [data-theme="neon"]{          /* high-contrast pop */
+    --bg:#0b0e14;--panel:#141925;--panel2:#1d2433;--line:#2c3548;
+    --ink:#eef2fb;--dim:#8a96ad;--faint:#566073;--accent:#ff2e88;--accent2:#2effc9;--warn:#ffd23e;}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;background:var(--bg);color:var(--ink);
     font-family:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
@@ -26,8 +56,8 @@
   /* ---- top bar ---- */
   header{position:sticky;top:0;z-index:30;background:linear-gradient(var(--bg),var(--bg) 70%,transparent);
     padding:18px 18px 10px;display:flex;align-items:baseline;gap:10px}
-  header .mark{font-size:13px;letter-spacing:.32em;color:var(--accent);font-weight:700;text-transform:uppercase}
-  header .sub{font-size:12px;color:var(--faint);margin-left:auto}
+  header .mark{font-size:22px;letter-spacing:-.02em;color:var(--accent);font-weight:800}
+  header .sub{font-size:12px;color:var(--faint)}
 
   main{padding:0 16px;max-width:760px;margin:0 auto}
   .view{display:none;animation:fade .25s ease}
@@ -76,6 +106,39 @@
     font-size:13px;color:var(--dim)}
   .chip.have{border-color:rgba(155,191,115,.5)}
   .chip.have b{color:var(--accent2)}
+  /* recipe editor ingredient recognition readout */
+  .ingstatus{margin-top:8px;display:flex;flex-direction:column;gap:5px}
+  .ingstatus .ln{display:flex;align-items:center;gap:8px;font-size:13px}
+  .ingstatus .dot{width:8px;height:8px;border-radius:50%;flex:none}
+  .ingstatus .ok .dot{background:var(--accent2)}
+  .ingstatus .no .dot{background:var(--warn)}
+  .ingstatus .ln .t{color:var(--dim)}
+  .ingstatus .no .t{color:var(--ink)}
+  .ingstatus .add{margin-left:auto;font-size:12px;font-weight:600;color:var(--accent);
+    background:var(--panel2);border:1px solid var(--line);padding:4px 10px;border-radius:7px}
+  .chip.unk{border-color:rgba(217,164,65,.5);cursor:pointer}
+  /* fullscreen photo viewer with pinch/zoom */
+  .photoview{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.96);display:none;
+    align-items:center;justify-content:center;overflow:hidden;touch-action:none}
+  .photoview.on{display:flex}
+  .photoview img{max-width:100%;max-height:100%;transform-origin:center center;will-change:transform;user-select:none;-webkit-user-drag:none}
+  .photoview .pvclose{position:absolute;top:calc(14px + env(safe-area-inset-top));right:16px;z-index:2;
+    width:42px;height:42px;border-radius:50%;background:rgba(40,40,40,.8);color:#fff;font-size:20px;display:grid;place-items:center}
+  .photoview .pvhint{position:absolute;bottom:calc(20px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;color:#aaa;font-size:12px}
+  .pvbtns{position:absolute;bottom:calc(54px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;gap:10px;z-index:2}
+  .pvbtns button{width:46px;height:46px;border-radius:50%;background:rgba(40,40,40,.85);color:#fff;font-size:22px;font-weight:700}
+  /* cook mode step rows */
+  .cookstep{display:flex;gap:13px;padding:15px 4px;border-bottom:1px solid var(--line);align-items:flex-start}
+  .cookstep:last-child{border:none}
+  .cookstep .num{width:28px;height:28px;border-radius:8px;background:var(--panel2);border:1px solid var(--line);
+    display:grid;place-items:center;font-size:13px;font-weight:700;color:var(--dim);flex:none;margin-top:1px}
+  .cookstep.done .num{background:var(--accent2);border-color:var(--accent2);color:#16130f}
+  .cookstep .txt{flex:1;font-size:15px;line-height:1.5}
+  .cookstep.done .txt{color:var(--faint);text-decoration:line-through}
+  .cookchip{cursor:pointer;transition:opacity .15s}
+  .cookchip.used{border-color:var(--accent2);background:rgba(155,191,115,.12);opacity:.65;text-decoration:line-through;color:var(--faint)}
+  .cookprog{height:8px;border-radius:8px;background:var(--panel2);overflow:hidden;margin:4px 0 4px}
+  .cookprog>i{display:block;height:100%;background:var(--accent2);transition:width .2s}
 
   /* autocomplete */
   .ac{position:relative}
@@ -136,8 +199,9 @@
 </head>
 <body>
 <header>
-  <div class="mark">Larder</div>
-  <div class="sub" id="subnote">your kitchen, indexed</div>
+  <div class="mark">Rummage</div>
+  <div class="sub" id="subnote" style="margin-left:14px">your kitchen, sorted</div>
+  <button class="iconbtn" id="settingsBtn" aria-label="Settings" style="margin-left:auto;width:38px;height:38px;font-size:17px">⚙</button>
 </header>
 
 <main>
@@ -145,6 +209,7 @@
   <section class="view on" id="v-recipes">
     <div class="row" style="margin-top:6px">
       <input class="field grow" id="recipeSearch" placeholder="Search recipes">
+      <button class="iconbtn" id="importRecipeBtn" aria-label="Import recipe" title="Import shared recipe">⬇</button>
       <button class="iconbtn" id="addRecipeBtn" aria-label="Add recipe">＋</button>
     </div>
     <div class="chips" id="catFilter" style="margin-top:12px"></div>
@@ -157,7 +222,7 @@
     <div class="ac">
       <div class="row">
         <input class="field grow" id="pantryInput" placeholder="Add an ingredient you have" autocomplete="off">
-        <button class="iconbtn" id="scanBtn" aria-label="Scan barcode">▣</button>
+        <button class="iconbtn" id="scanBtn" aria-label="Scan barcode (beta)" style="position:relative">▣<span style="position:absolute;top:-5px;right:-3px;font-size:9px;font-weight:700;color:var(--warn)">*</span></button>
       </div>
       <div class="aclist" id="pantryAc" style="display:none"></div>
     </div>
@@ -177,8 +242,19 @@
   <!-- ===================== LIST ===================== -->
   <section class="view" id="v-list">
     <div class="sectiontitle" style="margin-top:14px">Shopping list</div>
-    <div class="muted">Pick recipes, and everything you’re missing lands here. Tap a row when it’s in the cart.</div>
-    <button class="btn ghost sm" id="pickRecipesBtn" style="margin-top:14px">Choose recipes ▾</button>
+    <div class="muted">Add items by hand, pull from recipes, or drop in an Essentials list. Tap a row when it’s in the cart.</div>
+    <div class="ac" style="margin-top:14px">
+      <div class="row">
+        <input class="field grow" id="manualAdd" placeholder="Add an item to the list" autocomplete="off">
+        <button class="iconbtn" id="manualAddBtn" aria-label="Add item">＋</button>
+      </div>
+      <div class="aclist" id="manualAc" style="display:none"></div>
+    </div>
+    <div class="row wrap" style="margin-top:12px;gap:8px">
+      <button class="btn ghost sm" id="pickRecipesBtn">＋ From recipes</button>
+      <button class="btn ghost sm" id="addEssentialBtn">＋ From Essentials</button>
+      <button class="btn ghost sm" id="manageEssentialBtn">Manage Essentials</button>
+    </div>
     <div id="listOut" style="margin-top:16px"></div>
   </section>
 </main>
@@ -213,10 +289,12 @@
     <div class="lbl">Categories</div>
     <div class="chips" id="f_cats"></div>
 
-    <div class="lbl">Ingredients <span class="muted">— one per line</span></div>
+    <div class="lbl">Ingredients <span class="muted">— one per line, e.g. “2 tbsp peanut butter”</span></div>
     <div class="ac">
       <textarea class="field" id="f_ing" placeholder="2 tbsp peanut butter&#10;200g rice noodles&#10;1 clove garlic"></textarea>
+      <div class="aclist" id="ingAc" style="display:none"></div>
     </div>
+    <div id="ingStatus" class="ingstatus"></div>
     <div class="row" style="margin-top:8px">
       <button class="btn ghost sm" id="micIng">🎙 Dictate ingredients</button>
       <span class="muted" id="micIngState"></span>
@@ -247,9 +325,10 @@
   <div class="scrim" data-close></div>
   <div class="panel">
     <div class="grab"></div>
-    <div class="row"><h2>Scan a barcode</h2><button class="iconbtn" style="margin-left:auto" data-close id="scanClose">✕</button></div>
+    <div class="row"><h2>Scan a barcode <span style="font-size:12px;color:var(--warn);font-weight:700;letter-spacing:.04em;vertical-align:super">*BETA</span></h2><button class="iconbtn" style="margin-left:auto" data-close id="scanClose">✕</button></div>
     <video id="scanvid" playsinline muted></video>
     <div class="scanhint" id="scanHint">Point at a product barcode…</div>
+    <div class="muted" style="text-align:center;margin-top:8px">*Beta — recognition can be hit or miss, and not every product is in the lookup database. Typing is more reliable for now.</div>
   </div>
 </div>
 
@@ -265,12 +344,102 @@
   </div>
 </div>
 
+<!-- ============ essentials picker sheet ============ -->
+<div class="sheet" id="essPickSheet">
+  <div class="scrim" data-close></div>
+  <div class="panel">
+    <div class="grab"></div>
+    <div class="row"><h2>Add an Essentials list</h2><button class="iconbtn" style="margin-left:auto" data-close>✕</button></div>
+    <div class="muted">Tap a saved list to drop its items into your shopping list.</div>
+    <div id="essPickList" style="margin-top:14px"></div>
+  </div>
+</div>
+
+<!-- ============ essentials manager sheet ============ -->
+<div class="sheet" id="essManageSheet">
+  <div class="scrim" data-close></div>
+  <div class="panel">
+    <div class="grab"></div>
+    <div class="row"><h2 id="essMgrTitle">Essentials lists</h2><button class="iconbtn" style="margin-left:auto" data-close>✕</button></div>
+    <div id="essMgrBody"></div>
+  </div>
+</div>
+
+<!-- ============ share recipe sheet ============ -->
+<div class="sheet" id="shareSheet">
+  <div class="scrim" data-close></div>
+  <div class="panel">
+    <div class="grab"></div>
+    <div class="row"><h2>Share recipe</h2><button class="iconbtn" style="margin-left:auto" data-close>✕</button></div>
+    <div class="muted">Copy this code and send it however you like. Whoever pastes it into Rummage’s import gets the recipe. (Photos aren’t included.)</div>
+    <textarea class="field" id="shareCode" readonly style="margin-top:14px;min-height:140px;font-family:ui-monospace,Menlo,monospace;font-size:16px;word-break:break-all"></textarea>
+    <button class="btn" id="copyShare" style="width:100%;margin-top:14px">Copy code</button>
+  </div>
+</div>
+
+<!-- ============ import recipe sheet ============ -->
+<div class="sheet" id="importSheet">
+  <div class="scrim" data-close></div>
+  <div class="panel">
+    <div class="grab"></div>
+    <div class="row"><h2>Import recipe</h2><button class="iconbtn" style="margin-left:auto" data-close>✕</button></div>
+    <div class="muted">Paste a recipe code someone shared with you.</div>
+    <textarea class="field" id="importCode" placeholder="Paste the RUMMAGE code here…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" style="margin-top:14px;min-height:140px;font-family:ui-monospace,Menlo,monospace;font-size:16px"></textarea>
+    <div id="importPreview" style="margin-top:12px"></div>
+    <button class="btn" id="doImport" style="width:100%;margin-top:14px">Import</button>
+  </div>
+</div>
+
+<!-- ============ reusable ask/confirm modal ============ -->
+<div class="sheet" id="askSheet">
+  <div class="scrim" id="askScrim"></div>
+  <div class="panel" style="max-height:none">
+    <div class="grab"></div>
+    <h2 id="askTitle"></h2>
+    <input class="field" id="askInput" style="margin-top:14px" autocomplete="off">
+    <div class="row" style="margin-top:18px;gap:10px">
+      <button class="btn ghost grow" id="askCancel">Cancel</button>
+      <button class="btn grow" id="askOk">OK</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ fullscreen photo viewer ============ -->
+<div class="photoview" id="photoView">
+  <button class="pvclose" id="pvClose">✕</button>
+  <img id="pvImg" src="" alt="">
+  <div class="pvbtns">
+    <button id="pvOut">−</button>
+    <button id="pvReset" style="font-size:14px">1:1</button>
+    <button id="pvIn">+</button>
+  </div>
+  <div class="pvhint">pinch or use −/+ to zoom · drag to pan</div>
+</div>
+
+<!-- ============ cook mode sheet ============ -->
+<div class="sheet" id="cookSheet">
+  <div class="scrim" data-close></div>
+  <div class="panel" id="cookPanel"></div>
+</div>
+
+<!-- ============ settings sheet ============ -->
+<div class="sheet" id="settingsSheet">
+  <div class="scrim" data-close></div>
+  <div class="panel">
+    <div class="grab"></div>
+    <div class="row"><h2>Settings</h2><button class="iconbtn" style="margin-left:auto" data-close>✕</button></div>
+    <div class="lbl">Theme</div>
+    <div id="themeGrid" style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px"></div>
+    <div class="muted" style="margin-top:18px">Your theme is saved on this device.</div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script>
 /* ============================================================
-   Larder — single-file recipe + pantry + cross-check app
+   Rummage — single-file recipe + pantry + cross-check app
    Storage: localStorage. No build step.
    ============================================================ */
 const $ = s => document.querySelector(s);
@@ -281,6 +450,35 @@ const store = {
 };
 const uid = () => Math.random().toString(36).slice(2,9);
 function toast(m){ const t=$('#toast'); t.textContent=m; t.classList.add('on'); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('on'),1900); }
+
+/* in-app replacements for prompt()/confirm() — native ones are blocked in iOS standalone PWAs */
+function askPrompt(title, def=''){
+  return new Promise(resolve=>{
+    $('#askTitle').textContent=title;
+    const inp=$('#askInput'); inp.style.display='block'; inp.value=def;
+    $('#askOk').textContent='OK';
+    $('#askSheet').classList.add('on');
+    setTimeout(()=>{ inp.focus(); inp.select(); },80);
+    const done=v=>{ $('#askSheet').classList.remove('on'); cleanup(); resolve(v); };
+    function ok(){ done(inp.value.trim()||null); }
+    function cancel(){ done(null); }
+    function key(e){ if(e.key==='Enter') ok(); }
+    function cleanup(){ $('#askOk').onclick=null;$('#askCancel').onclick=null;$('#askScrim').onclick=null;inp.removeEventListener('keydown',key); }
+    $('#askOk').onclick=ok; $('#askCancel').onclick=cancel; $('#askScrim').onclick=cancel;
+    inp.addEventListener('keydown',key);
+  });
+}
+function askConfirm(title){
+  return new Promise(resolve=>{
+    $('#askTitle').textContent=title;
+    $('#askInput').style.display='none';
+    $('#askOk').textContent='Delete';
+    $('#askSheet').classList.add('on');
+    const done=v=>{ $('#askSheet').classList.remove('on'); $('#askInput').style.display='block'; cleanup(); resolve(v); };
+    function cleanup(){ $('#askOk').onclick=null;$('#askCancel').onclick=null;$('#askScrim').onclick=null; }
+    $('#askOk').onclick=()=>done(true); $('#askCancel').onclick=()=>done(false); $('#askScrim').onclick=()=>done(false);
+  });
+}
 
 /* ---------- categories ---------- */
 const CATS = ['Breakfast','Lunch','Dinner','Dessert','Drinks','Snacks','Sides'];
@@ -357,10 +555,16 @@ function recipeIngredients(r){
 function matchStats(r){
   const ings = recipeIngredients(r);
   const known = ings.filter(i=>i.id);
+  const unknown = ings.filter(i=>!i.id);
   const have = known.filter(i=>PANTRY.includes(i.id));
-  return {total:ings.length, known:known.length,
-    have:have.length, pct: known.length? Math.round(have.length/known.length*100):0,
-    missing: known.filter(i=>!PANTRY.includes(i.id))};
+  // denominator is ALL ingredients; unrecognized lines count as "not on hand"
+  return {
+    total:ings.length, known:known.length, unknown:unknown.length,
+    have:have.length,
+    pct: ings.length? Math.round(have.length/ings.length*100):0,
+    missing: known.filter(i=>!PANTRY.includes(i.id)),
+    unknownLines: unknown
+  };
 }
 
 /* ============================================================
@@ -428,6 +632,62 @@ function renderRecipes(){
 $('#recipeSearch').oninput = renderRecipes;
 $('#addRecipeBtn').onclick = ()=>openEdit(null);
 
+/* ============================================================
+   SHARE / IMPORT — copy-paste codes, no server (photos omitted)
+   ============================================================ */
+const SHARE_PREFIX='RUMMAGE1:';
+// unicode-safe base64
+function b64encode(str){ return btoa(unescape(encodeURIComponent(str))); }
+function b64decode(str){ return decodeURIComponent(escape(atob(str))); }
+function encodeRecipe(r){
+  const payload={n:r.name||'', i:r.ing||'', d:r.dir||'', c:r.cats||[]};
+  return SHARE_PREFIX + b64encode(JSON.stringify(payload));
+}
+function decodeRecipe(code){
+  code=code.trim();
+  const px = code.slice(0, SHARE_PREFIX.length);
+  if(px.toUpperCase()!==SHARE_PREFIX) throw new Error('bad prefix');
+  // strip any stray whitespace/newlines that paste may have injected into the body
+  const body = code.slice(SHARE_PREFIX.length).replace(/\s+/g,'');
+  const json=b64decode(body);
+  const p=JSON.parse(json);
+  return { name:p.n||'Untitled', ing:p.i||'', dir:p.d||'', cats:Array.isArray(p.c)?p.c:[] };
+}
+function shareRecipe(id){
+  const r=RECIPES.find(x=>x.id===id); if(!r) return;
+  $('#shareCode').value=encodeRecipe(r);
+  $('#shareSheet').classList.add('on');
+}
+$('#copyShare').onclick=async()=>{
+  const code=$('#shareCode').value;
+  try{ await navigator.clipboard.writeText(code); toast('Copied'); }
+  catch{ // fallback for older Safari
+    const ta=$('#shareCode'); ta.focus(); ta.select(); ta.setSelectionRange(0,99999);
+    try{ document.execCommand('copy'); toast('Copied'); }catch{ toast('Select the text and copy manually'); }
+  }
+};
+$('#importRecipeBtn').onclick=()=>{ $('#importCode').value=''; $('#importPreview').innerHTML=''; $('#importSheet').classList.add('on'); };
+$('#importCode').oninput=()=>{
+  const v=$('#importCode').value.trim();
+  const pv=$('#importPreview');
+  if(!v){ pv.innerHTML=''; return; }
+  try{
+    const r=decodeRecipe(v);
+    const n=(r.ing||'').split('\n').filter(l=>l.trim()).length;
+    pv.innerHTML=`<div class="card"><div class="body">
+      <h3>${esc(r.name)}</h3>
+      <div class="muted">${n} ingredient${n!==1?'s':''}</div>
+      <div class="tagline">${r.cats.map(c=>`<span class="tag">${esc(c)}</span>`).join('')}</div>
+    </div></div>`;
+  }catch{ pv.innerHTML=`<div class="muted" style="color:var(--warn)">⚠ That doesn’t look like a valid Rummage recipe code.</div>`; }
+};
+$('#doImport').onclick=()=>{
+  const v=$('#importCode').value.trim();
+  let r; try{ r=decodeRecipe(v); }catch{ toast('Invalid code'); return; }
+  RECIPES.unshift({id:uid(), name:r.name, ing:r.ing, dir:r.dir, cats:r.cats, photo:null});
+  saveR(); closeSheets({target:{matches:()=>true}}); renderRecipes(); toast('Imported “'+r.name+'”');
+};
+
 /* ---------- recipe view ---------- */
 function openView(id){
   const r = RECIPES.find(x=>x.id===id); if(!r) return;
@@ -437,22 +697,142 @@ function openView(id){
     <div class="grab"></div>
     <div class="row"><h2>${esc(r.name)}</h2>
       <button class="iconbtn" style="margin-left:auto" data-close>✕</button></div>
-    ${r.photo? `<img src="${r.photo}" style="width:100%;border-radius:12px;margin-top:12px;max-height:230px;object-fit:cover">`:''}
+    ${r.photo? `<img src="${r.photo}" id="viewPhoto" style="width:100%;border-radius:12px;margin-top:12px;max-height:230px;object-fit:cover;cursor:zoom-in">
+      <div class="muted" style="margin-top:4px;text-align:center">tap photo to enlarge</div>`:''}
     <div class="tagline" style="margin-top:12px">${(r.cats||[]).map(c=>`<span class="tag">${c}</span>`).join('')}</div>
-    ${st.known? `<div class="matchnote" style="margin-top:12px"><b>${st.have}/${st.known}</b> ingredients on hand</div>
-      <div class="matchbar"><i style="width:${st.pct}%"></i></div>`:''}
+    <div class="matchnote" style="margin-top:12px"><b>${st.have}/${st.total}</b> ingredients on hand</div>
+    <div class="matchbar"><i style="width:${st.pct}%"></i></div>
+    ${st.unknown? `<div class="muted" style="margin-top:7px;color:var(--warn)">⚠ ${st.unknown} ingredient${st.unknown>1?'s':''} not recognized — counted as "not on hand". Tap to teach the app.</div>`:''}
     <div class="lbl">Ingredients</div>
-    <div class="chips">${ings.map(i=>`<span class="chip ${i.id&&PANTRY.includes(i.id)?'have':''}"><b>${i.id&&PANTRY.includes(i.id)?'✓ ':''}</b>${esc(i.raw)}</span>`).join('')||'<span class="muted">None listed</span>'}</div>
+    <div class="chips">${ings.map(i=>{
+        const have = i.id&&PANTRY.includes(i.id);
+        const unk = !i.id;
+        return `<span class="chip ${have?'have':''} ${unk?'unk':''}" ${unk?`data-learn="${esc(i.raw)}"`:''}>${have?'<b>✓ </b>':''}${unk?'<b style="color:var(--warn)">? </b>':''}${esc(i.raw)}</span>`;
+      }).join('')||'<span class="muted">None listed</span>'}</div>
     <div class="lbl">Directions</div>
     <div class="muted" style="white-space:pre-wrap;font-size:14px;color:var(--ink)">${esc(r.dir||'No directions yet.')}</div>
     <div class="row" style="margin-top:24px;gap:10px">
-      <button class="btn grow" id="vEdit">Edit</button>
-      <button class="btn ghost" id="vAddList">Add missing to list</button>
+      <button class="btn grow" id="vCook">▶ Cook mode</button>
+      <button class="iconbtn" id="vEdit" title="Edit" style="width:48px">✎</button>
+    </div>
+    <div class="row" style="margin-top:10px;gap:10px">
+      <button class="btn ghost grow" id="vAddList">Add missing to shopping list</button>
+      <button class="iconbtn" id="vShare" title="Share recipe" style="width:48px">⬆</button>
     </div>`;
   $('#viewSheet').classList.add('on');
   $('#viewPanel').querySelector('[data-close]').onclick=closeSheets;
   $('#vEdit').onclick=()=>{ closeSheets({target:{matches:()=>true}}); openEdit(id); };
   $('#vAddList').onclick=()=>{ addMissingToList([id]); closeSheets({target:{matches:()=>true}}); go('list'); };
+  $('#vCook').onclick=()=>openCook(id);
+  $('#vShare').onclick=()=>shareRecipe(id);
+  const vp=$('#viewPhoto'); if(vp) vp.onclick=()=>openPhoto(r.photo);
+  // tap an unrecognized ingredient to add it to the dictionary
+  $('#viewPanel').querySelectorAll('[data-learn]').forEach(el=>el.onclick=async()=>{
+    const raw = el.getAttribute('data-learn');
+    const guess = cleanIngredientName(raw);
+    const name = await askPrompt('Add this as a known ingredient so it counts in matching:', guess);
+    if(name && name.trim()){ addKnown(name.trim()); openView(id); toast('Added “'+name.trim()+'” to known ingredients'); }
+  });
+}
+/* strip quantities/units to guess the ingredient name from a recipe line */
+function cleanIngredientName(raw){
+  return raw.replace(/^[\d\s\/.,⁄½¼¾⅓⅔-]+/,'')
+    .replace(/\b(tbsp|tsp|tablespoons?|teaspoons?|cups?|g|kg|ml|l|oz|lb|lbs|pinch|cloves?|slices?|cans?|grams?)\b/gi,'')
+    .replace(/\s+/g,' ').trim() || raw;
+}
+
+/* ---------- fullscreen photo viewer w/ zoom + pan ---------- */
+let pvScale=1, pvX=0, pvY=0, pvStart=null, pvPinch=null;
+function openPhoto(src){
+  if(!src) return;
+  pvScale=1; pvX=0; pvY=0; applyPv();
+  $('#pvImg').src=src; $('#photoView').classList.add('on');
+}
+function applyPv(){ $('#pvImg').style.transform=`translate(${pvX}px,${pvY}px) scale(${pvScale})`; }
+$('#pvClose').onclick=()=>$('#photoView').classList.remove('on');
+$('#pvIn').onclick=()=>{ pvScale=Math.min(6,pvScale*1.4); applyPv(); };
+$('#pvOut').onclick=()=>{ pvScale=Math.max(1,pvScale/1.4); if(pvScale===1){pvX=pvY=0;} applyPv(); };
+$('#pvReset').onclick=()=>{ pvScale=1; pvX=0; pvY=0; applyPv(); };
+const pvImg=$('#pvImg');
+// double-tap to toggle zoom
+let lastTap=0;
+pvImg.addEventListener('touchend',e=>{
+  const now=Date.now();
+  if(now-lastTap<300 && e.changedTouches.length<2){ pvScale = pvScale>1?1:2.5; pvX=pvY=0; applyPv(); }
+  lastTap=now;
+});
+pvImg.addEventListener('touchstart',e=>{
+  if(e.touches.length===2){
+    pvPinch={d:dist(e.touches),s:pvScale};
+  }else if(e.touches.length===1 && pvScale>1){
+    pvStart={x:e.touches[0].clientX-pvX,y:e.touches[0].clientY-pvY};
+  }
+},{passive:false});
+pvImg.addEventListener('touchmove',e=>{
+  if(e.touches.length===2 && pvPinch){
+    e.preventDefault();
+    pvScale=Math.min(6,Math.max(1,pvPinch.s*dist(e.touches)/pvPinch.d)); applyPv();
+  }else if(e.touches.length===1 && pvStart && pvScale>1){
+    e.preventDefault();
+    pvX=e.touches[0].clientX-pvStart.x; pvY=e.touches[0].clientY-pvStart.y; applyPv();
+  }
+},{passive:false});
+pvImg.addEventListener('touchend',e=>{ if(e.touches.length===0){pvPinch=null;pvStart=null;} });
+function dist(t){ return Math.hypot(t[0].clientX-t[1].clientX, t[0].clientY-t[1].clientY); }
+
+/* ---------- COOK MODE: tap steps as you finish ---------- */
+function splitSteps(dir){
+  if(!dir) return [];
+  // prefer numbered lines / line breaks; fall back to sentences
+  let parts = dir.split(/\r?\n/).map(s=>s.replace(/^\s*\d+[\.\)]\s*/,'').trim()).filter(Boolean);
+  if(parts.length<=1){
+    // split on sentence end followed by capital, without lookbehind (older Safari safe)
+    parts = dir.replace(/([.!?])\s+(?=[A-Z])/g,'$1\u0001').split('\u0001').map(s=>s.trim()).filter(Boolean);
+  }
+  return parts;
+}
+function openCook(id){
+  const r=RECIPES.find(x=>x.id===id); if(!r) return;
+  const steps=splitSteps(r.dir);
+  const ings=recipeIngredients(r);
+  let done = store.get('cookdone_'+id, []);
+  if(!Array.isArray(done)) done=[];
+  let ingDone = store.get('cooking_'+id, []);
+  if(!Array.isArray(ingDone)) ingDone=[];
+  function render(){
+    const finished=done.length, total=steps.length;
+    const pct= total? Math.round(finished/total*100):0;
+    $('#cookPanel').innerHTML=`
+      <div class="grab"></div>
+      <div class="row"><h2>${esc(r.name)}</h2>
+        <button class="iconbtn" style="margin-left:auto" data-close>✕</button></div>
+      <div class="muted" style="margin-top:2px">Cook mode — tap ingredients and steps as you go</div>
+      ${r.photo?`<img src="${r.photo}" id="cookPhoto" style="width:100%;border-radius:12px;margin-top:12px;max-height:180px;object-fit:cover;cursor:zoom-in">`:''}
+      <div class="lbl">Ingredients · ${ingDone.length}/${ings.length}</div>
+      <div class="chips">${ings.map((i,idx)=>`<span class="chip cookchip ${ingDone.includes(idx)?'used':''}" data-ing="${idx}">${ingDone.includes(idx)?'✓ ':''}${esc(i.raw)}</span>`).join('')||'<span class="muted">None listed</span>'}</div>
+      <div class="lbl">Steps · ${finished}/${total}</div>
+      <div class="cookprog"><i style="width:${pct}%"></i></div>
+      <div id="cookSteps">${steps.length? steps.map((s,idx)=>
+        `<div class="cookstep ${done.includes(idx)?'done':''}" data-i="${idx}">
+           <div class="num">${done.includes(idx)?'✓':idx+1}</div><div class="txt">${esc(s)}</div></div>`).join('')
+        : '<div class="muted">No directions to step through. Add directions to the recipe to use cook mode.</div>'}</div>
+      ${(steps.length||ings.length)?`<button class="btn ghost" id="cookReset" style="width:100%;margin-top:18px">Reset checklist</button>`:''}`;
+    $('#cookPanel').querySelector('[data-close]').onclick=closeSheets;
+    const cp=$('#cookPhoto'); if(cp) cp.onclick=()=>openPhoto(r.photo);
+    $('#cookPanel').querySelectorAll('.cookstep').forEach(el=>el.onclick=()=>{
+      const i=+el.dataset.i;
+      done.includes(i)? done=done.filter(x=>x!==i) : done.push(i);
+      store.set('cookdone_'+id, done); render();
+    });
+    $('#cookPanel').querySelectorAll('[data-ing]').forEach(el=>el.onclick=()=>{
+      const i=+el.dataset.ing;
+      ingDone.includes(i)? ingDone=ingDone.filter(x=>x!==i) : ingDone.push(i);
+      store.set('cooking_'+id, ingDone); render();
+    });
+    const rst=$('#cookReset'); if(rst) rst.onclick=()=>{ done=[]; ingDone=[]; store.set('cookdone_'+id,done); store.set('cooking_'+id,ingDone); render(); };
+  }
+  render();
+  $('#cookSheet').classList.add('on');
 }
 
 /* ---------- recipe editor ---------- */
@@ -465,7 +845,75 @@ function openEdit(id){
   $('#photoPrev').style.display = editPhoto?'block':'none'; if(editPhoto)$('#photoPrev').src=editPhoto;
   $('#photoState').textContent=''; $('#delRecipe').style.display = r?'block':'none';
   renderEditCats();
+  renderIngStatus();
+  $('#ingAc').style.display='none';
   $('#editSheet').classList.add('on');
+}
+
+/* ---------- live ingredient recognition in the editor ---------- */
+const fIng=$('#f_ing'), ingAc=$('#ingAc'), ingStatus=$('#ingStatus');
+// which line is the caret on, and what's the "ingredient" part of it
+function currentLineInfo(){
+  const v=fIng.value, pos=fIng.selectionStart;
+  const start=v.lastIndexOf('\n',pos-1)+1;
+  let end=v.indexOf('\n',pos); if(end===-1) end=v.length;
+  return {start, end, text:v.slice(start,end)};
+}
+function ingredientPart(line){
+  // strip leading qty/units to isolate the ingredient name
+  return cleanIngredientName(line).trim();
+}
+fIng.addEventListener('input', onIngType);
+fIng.addEventListener('click', onIngType);
+fIng.addEventListener('keyup', e=>{ if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)) onIngType(); });
+function onIngType(){
+  renderIngStatus();
+  const {text}=currentLineInfo();
+  const part=ingredientPart(text);
+  const q=norm(part);
+  if(!q || resolveLine(text)){ ingAc.style.display='none'; return; }  // hide if empty or already recognized
+  const seen=new Set(), hits=[];
+  allKnownTerms().forEach(t=>{ if(t.term.includes(q)&&!seen.has(t.id)){ seen.add(t.id); hits.push(t); } });
+  hits.sort((a,b)=>a.label.length-b.label.length);
+  let html=hits.slice(0,6).map(h=>`<div class="k" data-pick="${esc(h.label)}">${esc(h.label)}</div>`).join('');
+  html+=`<div class="add" data-new="${esc(part)}">＋ Add “${esc(part)}” as new ingredient</div>`;
+  ingAc.innerHTML=html; ingAc.style.display='block';
+  ingAc.querySelectorAll('[data-pick]').forEach(d=>d.onclick=()=>replaceIngredientWord(d.dataset.pick));
+  ingAc.querySelectorAll('[data-new]').forEach(d=>d.onclick=()=>{ addKnown(d.dataset.new); ingAc.style.display='none'; renderIngStatus(); toast('Added “'+d.dataset.new+'” — now recognized'); fIng.focus(); });
+}
+// replace the ingredient portion of the current line with the chosen known label, keeping the qty prefix
+function replaceIngredientWord(label){
+  const {start,end,text}=currentLineInfo();
+  // find where the ingredient part begins (after the stripped qty prefix)
+  const stripped=cleanIngredientName(text);
+  let idx=text.toLowerCase().lastIndexOf(stripped.toLowerCase());
+  if(idx<0) idx=text.length;
+  const prefix=text.slice(0,idx);
+  const newLine=(prefix+label);
+  const v=fIng.value;
+  fIng.value=v.slice(0,start)+newLine+v.slice(end);
+  const caret=start+newLine.length;
+  fIng.setSelectionRange(caret,caret);
+  ingAc.style.display='none'; renderIngStatus(); fIng.focus();
+}
+// readout under the box: a row per non-empty line, green = recognized, amber = unknown w/ add button
+function renderIngStatus(){
+  const lines=fIng.value.split('\n').map(l=>l.trim());
+  ingStatus.innerHTML='';
+  lines.forEach(l=>{
+    if(!l) return;
+    const id=resolveLine(l);
+    const row=document.createElement('div');
+    row.className='ln '+(id?'ok':'no');
+    if(id){
+      row.innerHTML=`<span class="dot"></span><span class="t">${esc(l)} → ${esc(DICT[id].label)}</span>`;
+    }else{
+      const part=ingredientPart(l);
+      row.innerHTML=`<span class="dot"></span><span class="t">${esc(l)} — not recognized</span><span class="add" data-addline="${esc(part)}">＋ add</span>`;
+      row.querySelector('[data-addline]').onclick=()=>{ addKnown(part); renderIngStatus(); toast('Added “'+part+'”'); };
+    }
+    ingStatus.appendChild(row);
+  });
 }
 function renderEditCats(){
   const w=$('#f_cats'); w.innerHTML='';
@@ -531,6 +979,7 @@ $('#ocrFile').onchange=e=>{
       if(obj.name && !$('#f_name').value) $('#f_name').value=obj.name;
       if(obj.ingredients?.length) $('#f_ing').value=obj.ingredients.join('\n');
       if(obj.directions) $('#f_dir').value=obj.directions;
+      renderIngStatus();
       $('#photoState').textContent='Done — check & edit';
     }catch(err){ $('#photoState').textContent='Couldn’t read that one — try a clearer photo'; }
   };
@@ -544,7 +993,8 @@ function dictate(targetSel, stateSel){
   const rec=new SR(); rec.lang='en-US'; rec.interimResults=false; rec.continuous=false;
   $(stateSel).innerHTML='<span class="spin"></span> listening…';
   rec.onresult=e=>{ const t=e.results[0][0].transcript;
-    const ta=$(targetSel); ta.value += (ta.value?'\n':'')+t; $(stateSel).textContent='Added'; };
+    const ta=$(targetSel); ta.value += (ta.value?'\n':'')+t; $(stateSel).textContent='Added';
+    if(targetSel==='#f_ing') renderIngStatus(); };
   rec.onerror=()=>$(stateSel).textContent='Didn’t catch that';
   rec.onend=()=>{ if($(stateSel).querySelector('.spin')) $(stateSel).textContent=''; };
   rec.start();
@@ -603,19 +1053,20 @@ function renderCook(){
   let rows = RECIPES
     .filter(r=> cookCat==='All' || (r.cats||[]).includes(cookCat))
     .map(r=>({r,st:matchStats(r)}))
-    .filter(x=>x.st.known>0)
-    .sort((a,b)=> b.st.pct-a.st.pct || a.st.missing.length-b.st.missing.length);
-  if(onlyMake) rows = rows.filter(x=>x.st.missing.length===0);
+    .filter(x=>x.st.total>0)
+    .sort((a,b)=> b.st.pct-a.st.pct || (a.st.missing.length+a.st.unknown)-(b.st.missing.length+b.st.unknown));
+  if(onlyMake) rows = rows.filter(x=>x.st.missing.length===0 && x.st.unknown===0);
   if(!rows.length){ list.innerHTML='<div class="empty"><div class="gl">✶</div><p>No matches under these filters yet.</p></div>'; return; }
   rows.forEach(({r,st})=>{
     const card=document.createElement('div'); card.className='card';
-    const can = st.missing.length===0;
+    const can = st.missing.length===0 && st.unknown===0;
+    const missTxt = st.missing.map(m=>esc(DICT[m.id]?.label||m.raw)).join(', ');
     card.innerHTML=`<div class="body">
       <div class="row"><h3 class="grow">${esc(r.name)}</h3>
         ${can?'<span class="tag" style="color:var(--accent2);background:rgba(155,191,115,.15)">Ready</span>':''}</div>
       <div class="tagline">${(r.cats||[]).map(c=>`<span class="tag">${c}</span>`).join('')}</div>
       <div class="matchbar"><i style="width:${st.pct}%"></i></div>
-      <div class="matchnote"><b>${st.have}/${st.known}</b> on hand${st.missing.length?` · missing ${st.missing.map(m=>esc(DICT[m.id]?.label||m.raw)).join(', ')}`:' · you can make this now'}</div>
+      <div class="matchnote"><b>${st.have}/${st.total}</b> on hand${st.missing.length?` · missing ${missTxt}`:''}${st.unknown?` · ${st.unknown} unrecognized`:(!st.missing.length?' · you can make this now':'')}</div>
     </div>`;
     card.onclick=()=>openView(r.id);
     list.appendChild(card);
@@ -659,7 +1110,7 @@ function addMissingToList(ids){
 }
 function renderListOut(){
   const w=$('#listOut'); w.innerHTML='';
-  if(!LIST.length){ w.innerHTML='<div class="empty"><div class="gl">✚</div><p>Empty. Choose recipes above and their ingredients gather here.</p></div>'; return; }
+  if(!LIST.length){ w.innerHTML='<div class="empty"><div class="gl">✚</div><p>Empty. Add an item above, pull from a recipe, or drop in an Essentials list.</p></div>'; return; }
   // need vs have groups
   const groups=[['Need',LIST.filter(x=>!x.have)],['Have',LIST.filter(x=>x.have)]];
   groups.forEach(([title,items])=>{
@@ -667,11 +1118,21 @@ function renderListOut(){
     const h=document.createElement('div'); h.className='sectiontitle'; h.textContent=title+' · '+items.length; w.appendChild(h);
     items.forEach(it=>{
       const row=document.createElement('div'); row.className='listrow'+(it.have?' got':'');
+      const fromTxt = (it.from&&it.from.length)? esc(it.from.join(', ')) : (it.src||'');
       row.innerHTML=`<div class="check">${it.have?'✓':''}</div>
-        <div class="nm">${esc(it.label)}<div class="qtag">${esc(it.from.join(', '))}</div></div>
+        <div class="nm">${esc(it.label)}${fromTxt?`<div class="qtag">${fromTxt}</div>`:''}</div>
         <span class="x" style="color:var(--faint);font-size:18px;padding:6px">✕</span>`;
-      row.querySelector('.nm').onclick=()=>{ it.have=!it.have; saveL(); renderListOut(); };
-      row.querySelector('.check').onclick=()=>{ it.have=!it.have; saveL(); renderListOut(); };
+      const toggle=()=>{
+        it.have=!it.have;
+        // checking off a recognized item adds it to the pantry on-hand list
+        if(it.have){
+          const id = (it.key && DICT[it.key]) ? it.key : resolveLine(it.label);
+          if(id && !PANTRY.includes(id)){ PANTRY.push(id); saveP(); toast('Added “'+DICT[id].label+'” to Pantry'); }
+        }
+        saveL(); renderListOut();
+      };
+      row.querySelector('.nm').onclick=toggle;
+      row.querySelector('.check').onclick=toggle;
       row.querySelector('.x').onclick=()=>{ LIST=LIST.filter(x=>x!==it); saveL(); renderListOut(); };
       w.appendChild(row);
     });
@@ -679,6 +1140,128 @@ function renderListOut(){
   const clr=document.createElement('button'); clr.className='btn ghost sm'; clr.style.marginTop='18px';
   clr.textContent='Clear list'; clr.onclick=()=>{ LIST=[]; saveL(); renderListOut(); };
   w.appendChild(clr);
+}
+
+/* generic: add a single named item to the shopping list */
+function addItemToList(label, src){
+  label=label.trim(); if(!label) return;
+  const id = resolveLine(label);
+  const key = id || norm(label);
+  const disp = id? DICT[id].label : label;
+  let row=LIST.find(x=>x.key===key);
+  if(!row){ row={key,label:disp,have:false,from:[],src:src||''}; LIST.push(row); }
+  saveL();
+}
+
+/* ---------- manual add to list (with known-ingredient autocomplete) ---------- */
+const mIn=$('#manualAdd'), mAc=$('#manualAc');
+mIn.oninput=()=>{
+  const q=norm(mIn.value);
+  if(!q){ mAc.style.display='none'; return; }
+  const seen=new Set(), hits=[];
+  allKnownTerms().forEach(t=>{ if(t.term.includes(q)&&!seen.has(t.id)){ seen.add(t.id); hits.push(t); } });
+  hits.sort((a,b)=>a.label.length-b.label.length);
+  let html=hits.slice(0,6).map(h=>`<div class="k" data-add="${esc(h.label)}">${esc(h.label)}</div>`).join('');
+  html+=`<div class="add" data-free="${esc(mIn.value.trim())}">＋ Add “${esc(mIn.value.trim())}”</div>`;
+  mAc.innerHTML=html; mAc.style.display='block';
+  mAc.querySelectorAll('[data-add]').forEach(d=>d.onclick=()=>commitManual(d.dataset.add));
+  mAc.querySelectorAll('[data-free]').forEach(d=>d.onclick=()=>commitManual(d.dataset.free));
+};
+function commitManual(label){ addItemToList(label); mIn.value=''; mAc.style.display='none'; renderListOut(); toast('Added'); }
+$('#manualAddBtn').onclick=()=>{ if(mIn.value.trim()){ commitManual(mIn.value.trim()); } };
+mIn.addEventListener('keydown',e=>{ if(e.key==='Enter'&&mIn.value.trim()) commitManual(mIn.value.trim()); });
+
+/* ============================================================
+   ESSENTIALS — saved standalone lists, not tied to recipes
+   ============================================================ */
+let ESSENTIALS = store.get('essentials', []); // [{id,name,items:[label,...]}]
+function saveE(){ store.set('essentials',ESSENTIALS); }
+
+$('#addEssentialBtn').onclick=openEssPicker;
+function openEssPicker(){
+  const w=$('#essPickList'); w.innerHTML='';
+  if(!ESSENTIALS.length){ w.innerHTML='<div class="muted">No Essentials lists yet. Tap “Manage Essentials” to make one (e.g. weekly staples, taco night, camping).</div>'; }
+  ESSENTIALS.forEach(e=>{
+    const row=document.createElement('div'); row.className='listrow';
+    row.innerHTML=`<div class="nm">${esc(e.name)}<div class="qtag">${e.items.length} item${e.items.length!==1?'s':''}</div></div>
+      <span class="pill">Add all</span>`;
+    row.onclick=()=>{ e.items.forEach(it=>addItemToList(it, e.name)); closeSheets({target:{matches:()=>true}}); renderListOut(); toast('Added “'+e.name+'”'); };
+    w.appendChild(row);
+  });
+  $('#essPickSheet').classList.add('on');
+}
+
+$('#manageEssentialBtn').onclick=()=>openEssMgr();
+let essEditId=null;
+function openEssMgr(){
+  essEditId=null; renderEssMgr(); $('#essManageSheet').classList.add('on');
+}
+function renderEssMgr(){
+  const body=$('#essMgrBody');
+  if(essEditId===null){
+    // list view
+    $('#essMgrTitle').textContent='Essentials lists';
+    body.innerHTML=`
+      <div class="muted">Standalone lists of things you regularly need. Save once, reuse anytime.</div>
+      <div id="essRows" style="margin-top:12px"></div>
+      <button class="btn" id="essNew" style="width:100%;margin-top:16px">＋ New Essentials list</button>`;
+    const rows=$('#essRows');
+    if(!ESSENTIALS.length) rows.innerHTML='<div class="muted" style="padding:6px 0">None yet.</div>';
+    ESSENTIALS.forEach(e=>{
+      const r=document.createElement('div'); r.className='listrow';
+      r.innerHTML=`<div class="nm">${esc(e.name)}<div class="qtag">${e.items.length} items</div></div>
+        <span class="pill" data-edit>Edit</span>`;
+      r.querySelector('[data-edit]').onclick=()=>{ essEditId=e.id; renderEssMgr(); };
+      rows.appendChild(r);
+    });
+    $('#essNew').onclick=async()=>{
+      const name=await askPrompt('Name this Essentials list:','Weekly staples');
+      if(name&&name.trim()){ const e={id:uid(),name:name.trim(),items:[]}; ESSENTIALS.push(e); saveE(); essEditId=e.id; renderEssMgr(); }
+    };
+  } else {
+    // edit one list
+    const e=ESSENTIALS.find(x=>x.id===essEditId); if(!e){ essEditId=null; return renderEssMgr(); }
+    $('#essMgrTitle').textContent=e.name;
+    body.innerHTML=`
+      <div class="ac"><div class="row">
+        <input class="field grow" id="essItemIn" placeholder="Add an item to this list" autocomplete="off">
+        <button class="iconbtn" id="essItemAdd">＋</button></div>
+        <div class="aclist" id="essAc" style="display:none"></div></div>
+      <div id="essItems" style="margin-top:14px"></div>
+      <div class="row" style="margin-top:20px;gap:10px">
+        <button class="btn ghost grow" id="essBack">‹ All lists</button>
+        <button class="btn ghost" id="essRename">Rename</button>
+        <button class="iconbtn" id="essDel" title="Delete list">🗑</button>
+      </div>`;
+    const itemsW=$('#essItems');
+    function drawItems(){
+      itemsW.innerHTML = e.items.length? '' : '<div class="muted">No items yet.</div>';
+      e.items.forEach((it,idx)=>{
+        const row=document.createElement('div'); row.className='listrow';
+        row.innerHTML=`<div class="nm">${esc(it)}</div><span class="x" style="color:var(--faint);font-size:18px;padding:6px">✕</span>`;
+        row.querySelector('.x').onclick=()=>{ e.items.splice(idx,1); saveE(); drawItems(); };
+        itemsW.appendChild(row);
+      });
+    }
+    drawItems();
+    const ein=$('#essItemIn'), eac=$('#essAc');
+    ein.oninput=()=>{
+      const q=norm(ein.value); if(!q){ eac.style.display='none'; return; }
+      const seen=new Set(),hits=[];
+      allKnownTerms().forEach(t=>{ if(t.term.includes(q)&&!seen.has(t.id)){seen.add(t.id);hits.push(t);} });
+      hits.sort((a,b)=>a.label.length-b.label.length);
+      let html=hits.slice(0,6).map(h=>`<div class="k" data-x="${esc(h.label)}">${esc(h.label)}</div>`).join('');
+      html+=`<div class="add" data-x="${esc(ein.value.trim())}">＋ Add “${esc(ein.value.trim())}”</div>`;
+      eac.innerHTML=html; eac.style.display='block';
+      eac.querySelectorAll('[data-x]').forEach(d=>d.onclick=()=>{ e.items.push(d.dataset.x); saveE(); ein.value=''; eac.style.display='none'; drawItems(); });
+    };
+    function commitEss(){ const v=ein.value.trim(); if(v){ e.items.push(v); saveE(); ein.value=''; eac.style.display='none'; drawItems(); } }
+    $('#essItemAdd').onclick=commitEss;
+    ein.addEventListener('keydown',ev=>{ if(ev.key==='Enter') commitEss(); });
+    $('#essBack').onclick=()=>{ essEditId=null; renderEssMgr(); };
+    $('#essRename').onclick=async()=>{ const n=await askPrompt('Rename list:',e.name); if(n&&n.trim()){ e.name=n.trim(); saveE(); renderEssMgr(); } };
+    $('#essDel').onclick=async()=>{ if(await askConfirm('Delete “'+e.name+'”?')){ ESSENTIALS=ESSENTIALS.filter(x=>x.id!==e.id); saveE(); essEditId=null; renderEssMgr(); } };
+  }
 }
 
 /* ============================================================
@@ -718,7 +1301,41 @@ async function lookupBarcode(code){
 /* ---------- util ---------- */
 function esc(s){ return (s==null?'':String(s)).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 
+/* ============================================================
+   THEMES + SETTINGS
+   ============================================================ */
+const THEMES = [
+  ['ember','Ember','#e8714e','#161310'],
+  ['midnight','Midnight','#5b9cff','#0f1419'],
+  ['forest','Forest','#86c34a','#10160f'],
+  ['plum','Plum','#b574e8','#15101a'],
+  ['rose','Rosewood','#ff6b88','#1a1113'],
+  ['ocean','Ocean','#2fc9c9','#0c1718'],
+  ['paper','Paper','#d4622e','#f4efe6'],
+  ['frost','Frost','#2f6fe0','#eef2f7'],
+  ['mono','Mono','#e0e0e0','#141414'],
+  ['neon','Neon','#ff2e88','#0b0e14'],
+];
+function applyTheme(id){ document.documentElement.setAttribute('data-theme',id); store.set('theme',id); }
+function renderThemeGrid(){
+  const cur = store.get('theme','mono');
+  const g=$('#themeGrid'); g.innerHTML='';
+  THEMES.forEach(([id,name,accent,bg])=>{
+    const b=document.createElement('button');
+    b.style.cssText=`text-align:left;border:2px solid ${cur===id?'var(--accent)':'var(--line)'};
+      background:var(--panel);border-radius:12px;padding:12px;display:flex;align-items:center;gap:11px`;
+    b.innerHTML=`<span style="width:30px;height:30px;border-radius:8px;flex:none;
+      background:${bg};border:1px solid rgba(127,127,127,.35);position:relative">
+      <i style="position:absolute;right:4px;bottom:4px;width:12px;height:12px;border-radius:50%;background:${accent}"></i></span>
+      <span style="font-weight:600;font-size:14px">${name}${cur===id?' ✓':''}</span>`;
+    b.onclick=()=>{ applyTheme(id); renderThemeGrid(); };
+    g.appendChild(b);
+  });
+}
+$('#settingsBtn').onclick=()=>{ renderThemeGrid(); $('#settingsSheet').classList.add('on'); };
+
 /* ---------- boot ---------- */
+applyTheme(store.get('theme','mono'));
 renderRecipes();
 </script>
 </body>
